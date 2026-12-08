@@ -49,21 +49,27 @@
     <div class="card"><div class="lbl">PM 2.5</div><div class="val"><strong id="pm25">--</strong><span>µg/m³</span></div></div>
     <div class="card"><div class="lbl">PM 10</div><div class="val"><strong id="pm10">--</strong><span>µg/m³</span></div></div>
   </div>
-<!-- BLOQUE 1: PREVISIÓN 5 DÍAS Y RADAR -->
+ <!-- BLOQUE 1: PREVISIÓN 5 DÍAS (METEOGRAMA) Y RADAR -->
   <div class="card">
     <div class="head">
-      <h2>Previsión 5 Días y Observación</h2>
+      <h2>Previsión 5 Días (Meteograma) y Observación</h2>
       <span class="pill">Madrid · 711 m</span>
     </div>
-    <iframe src="https://meteoblue.com" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:380px;border:0;border-radius:12px;margin-top:1rem"></iframe>
+
+    <div style="margin-top:1rem; border-radius:12px; overflow:hidden; background:#ffffff;">
+      <iframe src="https://www.meteoblue.com/es/tiempo/widget/meteogram/madrid_espa%c3%b1a_3117735?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=e36b7e90a0d36f13&embed_key=f5a739fbe40ac476&sig=bb5dabcda26f1c6426deffa8949b3c2d6870422145e8f47b56d535962927382e" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 100%; height: 700px; border: 0; overflow: hidden; display: block;"></iframe>
+    </div>
+    <div style="text-align:right; font-size:0.75rem; margin-top:4px;">
+      <a href="https://www.meteoblue.com/es/tiempo/semana/index" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none;">meteoblue</a>
+    </div>
+
     <div class="links">
-      <a href="https://www.meteociel.fr/cartes_obs/radar/lastradar_sp.gif" target="_blank">Radar AEMET</a>
+      <a href="https://aemet.es" target="_blank">Radar AEMET</a>
       <a href="https://windy.com" target="_blank">Mapa Windy (Zona)</a>
       <a href="https://meteociel.fr" target="_blank">Satélite Meteociel</a>
       <a href="https://lightningmaps.org" target="_blank">Rayos en Vivo</a>
     </div>
   </div>
-
   <!-- BLOQUE 2: SOBRE LA ESTACIÓN Y FOTOGRAFÍAS -->
   <div class="card">
     <div class="head">
