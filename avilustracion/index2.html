@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observatorio Meteorológico | Datos en Tiempo Real</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://unpkg.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #020617 70%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+        }
+        .glass-hover:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            transform: translateY(-2px);
+            transition: all 0.25s ease;
+        }
+        .data-value { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white pb-12">
+
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-sky-500/20 rounded-xl border border-sky-400/30 text-sky-400">
+                    <i data-lucide="cloud-sun-rain" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">ESTACIÓN METEOROLÓGICA <span class="text-sky-400">PRO</span></h1>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="last-update">Conectando con sensores...</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-sm font-medium text-slate-300">
+                <a href="#actual" class="hover:text-sky-400 transition">Actual</a>
+                <a href="#aire" class="hover:text-sky-400 transition">Aire</a>
+                <a href="#prevision" class="hover:text-sky-400 transition">Previsión</a>
+                <a href="#estacion" class="hover:text-sky-400 transition">Estación</a>
+                <a href="#redes" class="hover:text-sky-400 transition">Redes</a>
+                <button onclick="fetchWeatherData()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 transition" title="Actualizar">
+                    <i data-lucide="refresh-cw" class="w-4 h-4" id="refresh-icon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+<main class="max-w-7xl mx-auto px-4 pt-8 space-y-10">
+
+        <div id="error-banner" class="hidden glass border-rose-500/50 bg-rose-950/30 text-rose-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400"></i>
+            <span id="error-text">Error al cargar datos.</span>
+        </div>
+
+        <section id="actual" class="space-y-4">
+            <div class="flex justify-between items-end">
+                <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="activity" class="w-5 h-5 text-sky-400"></i> Condiciones Actuales
+                </h2>
+                <span id="davis-forecast" class="text-xs bg-sky-500/10 text-sky-300 border border-sky-500/20 px-3 py-1 rounded-full">
+                    Davis: --
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- TEMPERATURA -->
+                <div class="glass glass-hover rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-slate-400 uppercase tracking-wider">Temperatura Exterior</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="temp-out" class="text-6xl font-bold data-value text-white">--.-</span>
+                                <span class="text-2xl text-sky-400 font-semibold">°C</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-orange-500/15 rounded-2xl text-orange-400 border border-orange-500/20">
+                            <i data-lucide="thermometer" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-slate-700/50 text-sm">
+                        <div>
+                            <p class="text-slate-400 text-xs">Sensación</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="feels-like">--</span> °C</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Punto Rocío</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="dew-point">--</span> °C</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Interior</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="temp-in">--</span> °C</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HUMEDAD -->
+                <div class="glass glass-hover rounded-2xl p-6 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-slate-400 uppercase tracking-wider">Humedad</p>
+                            <div class="flex items-baseline gap-1 mt-2">
+                                <span id="hum-out" class="text-5xl font-bold data-value text-white">--</span>
+                                <span class="text-xl text-cyan-400 font-semibold">%</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-cyan-500/15 rounded-2xl text-cyan-400 border border-cyan-500/20">
+                            <i data-lucide="droplets" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/50 flex justify-between text-xs text-slate-400">
+                        <span>Humedad Interior</span>
+                        <span class="font-semibold data-value text-slate-200"><span id="hum-in">--</span>%</span>
+                    </div>
+                </div>
+
+                <!-- BARÓMETRO -->
+                <div class="glass glass-hover rounded-2xl p-6 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-slate-400 uppercase tracking-wider">Presión</p>
+                            <div class="flex items-baseline gap-1 mt-2">
+                                <span id="barometer" class="text-4xl font-bold data-value text-white">----.-</span>
+                                <span class="text-lg text-indigo-400 font-semibold">hPa</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-indigo-500/15 rounded-2xl text-indigo-400 border border-indigo-500/20">
+                            <i data-lucide="gauge" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/50 flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Tendencia 3h</span>
+                        <span id="bar-trend" class="font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded">--</span>
+                    </div>
+                </div>
+<!-- VIENTO -->
+                <div class="glass glass-hover rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-slate-400 uppercase tracking-wider">Viento y Dirección</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="wind-speed" class="text-5xl font-bold data-value text-white">--</span>
+                                <span class="text-xl text-teal-400 font-semibold">km/h</span>
+                                <span id="wind-dir-text" class="ml-2 text-lg font-bold text-teal-300 bg-teal-500/10 px-2.5 py-0.5 rounded-lg">--</span>
+                            </div>
+                        </div>
+                        <div class="w-14 h-14 rounded-full border-2 border-teal-500/30 bg-teal-950/30 flex items-center justify-center relative">
+                            <span class="absolute top-1 text-[9px] font-bold text-slate-400">N</span>
+                            <i data-lucide="navigation" id="wind-arrow" class="w-6 h-6 text-teal-400 transition-transform duration-500"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-slate-700/50 text-sm">
+                        <div>
+                            <p class="text-slate-400 text-xs">Racha (10m)</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="wind-gust">--</span> km/h</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Media (10m)</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="wind-avg">--</span> km/h</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Azimut</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="wind-deg">--</span>°</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LLUVIA -->
+                <div class="glass glass-hover rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-slate-400 uppercase tracking-wider">Precipitación Hoy</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span id="rain-day" class="text-5xl font-bold data-value text-white">--.-</span>
+                                <span class="text-xl text-blue-400 font-semibold">mm</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-blue-500/15 rounded-2xl text-blue-400 border border-blue-500/20">
+                            <i data-lucide="cloud-rain" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-slate-700/50 text-sm">
+                        <div>
+                            <p class="text-slate-400 text-xs">Intensidad</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="rain-rate">0.0</span> mm/h</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Mes Actual</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="rain-month">--</span> mm</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400 text-xs">Año Actual</p>
+                            <p class="font-semibold data-value text-slate-200"><span id="rain-year">--</span> mm</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALIDAD DEL AIRE (AIRLINK) -->
+        <section id="aire" class="space-y-4">
+            <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+                <i data-lucide="wind" class="w-5 h-5 text-emerald-400"></i> Calidad del Aire (Davis AirLink)
+            </h2>
+            <div class="glass rounded-2xl p-6 grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+                <div class="flex items-center gap-4">
+                    <div id="aqi-badge" class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex flex-col items-center justify-center text-emerald-300">
+                        <span class="text-[10px] uppercase font-bold">AQI</span>
+                        <span id="aqi-val" class="text-2xl font-bold data-value">--</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">Índice EPA</p>
+                        <p id="aqi-desc" class="text-lg font-bold text-white">Cargando...</p>
+                    </div>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400">Partículas PM 1.0</p>
+                    <p class="text-xl font-bold data-value text-slate-200 mt-1"><span id="pm-1">--</span> <span class="text-xs font-normal text-slate-400">µg/m³</span></p>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400">Partículas PM 2.5</p>
+                    <p class="text-xl font-bold data-value text-slate-200 mt-1"><span id="pm-25">--</span> <span class="text-xs font-normal text-slate-400">µg/m³</span></p>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400">Partículas PM 10</p>
+                    <p class="text-xl font-bold data-value text-slate-200 mt-1"><span id="pm-10">--</span> <span class="text-xs font-normal text-slate-400">µg/m³</span></p>
+                </div>
+            </div>
+        </section>
+    <!-- PREVISIÓN Y ENLACES (INSPIRADO EN METEOTETUÁN) -->
+        <section id="prevision" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass rounded-2xl p-6 lg:col-span-2 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-5 h-5 text-sky-400"></i> Previsión Meteorológica
+                    </h2>
+                    <span class="text-xs text-slate-400">Meteoblue</span>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-700/50 bg-slate-900">
+                    <iframe src="https://meteoblue.com" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 100%; height: 420px;"></iframe>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                <div class="space-y-4">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="radar" class="w-5 h-5 text-sky-400"></i> Observación y Modelos
+                    </h2>
+                    <div class="space-y-2.5 text-sm">
+                        <a href="https://aemet.es" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 hover:bg-sky-500/20 border border-slate-700/50 transition">
+                            <span class="flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4 text-sky-400"></i> Radar Precipitación AEMET</span>
+                            <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                        <a href="https://windy.com" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 hover:bg-sky-500/20 border border-slate-700/50 transition">
+                            <span class="flex items-center gap-2"><i data-lucide="wind" class="w-4 h-4 text-teal-400"></i> Mapa Viento Windy</span>
+                            <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                        <a href="https://meteociel.fr" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 hover:bg-sky-500/20 border border-slate-700/50 transition">
+                            <span class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-indigo-400"></i> Satélite Meteociel</span>
+                            <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                        <a href="https://blitzortung.org" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 hover:bg-sky-500/20 border border-slate-700/50 transition">
+                            <span class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-amber-400"></i> Detector de Rayos</span>
+                            <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                        </a>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 text-center pt-2 border-t border-slate-800">Enlaces externos de apoyo</p>
+            </div>
+        </section>
+
+        <!-- SOBRE LA ESTACIÓN (CON ESPACIO PARA FOTOS) -->
+        <section id="estacion" class="glass rounded-2xl p-6 md:p-8 space-y-6">
+            <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-slate-700/50 pb-4">
+                <div>
+                    <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i> Sobre la Estación Meteorológica
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">Equipamiento, sensores y ubicación del observatorio</p>
+                </div>
+                <span class="text-xs font-mono bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">ID WeatherLink: 195164</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Observatorio meteorológico automático con sensores de alta precisión (Davis AirLink) y actualización vía WeatherLink Live cada 15 minutos.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div class="aspect-video rounded-xl bg-slate-900/70 border border-dashed border-slate-700 flex flex-col items-center justify-center text-slate-500 p-4 text-center">
+                    <i data-lucide="image" class="w-7 h-7 mb-2 opacity-60"></i>
+                    <span class="text-xs font-medium">Foto 1: Conjunto de sensores</span>
+                    <span class="text-[10px] mt-1">Ruta: images/foto1.jpg</span>
+                </div>
+                <div class="aspect-video rounded-xl bg-slate-900/70 border border-dashed border-slate-700 flex flex-col items-center justify-center text-slate-500 p-4 text-center">
+                    <i data-lucide="image" class="w-7 h-7 mb-2 opacity-60"></i>
+                    <span class="text-xs font-medium">Foto 2: Garita y Pluviómetro</span>
+                    <span class="text-[10px] mt-1">Ruta: images/foto2.jpg</span>
+                </div>
+                <div class="aspect-video rounded-xl bg-slate-900/70 border border-dashed border-slate-700 flex flex-col items-center justify-center text-slate-500 p-4 text-center">
+                    <i data-lucide="image" class="w-7 h-7 mb-2 opacity-60"></i>
+                    <span class="text-xs font-medium">Foto 3: Emplazamiento / Horizonte</span>
+                    <span class="text-[10px] mt-1">Ruta: images/foto3.jpg</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- REDES METEOROLÓGICAS -->
+        <section id="redes" class="glass rounded-2xl p-6 md:p-8 space-y-6">
+            <div>
+                <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-5 h-5 text-sky-400"></i> Presencia en Redes Meteorológicas
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">Consulta nuestros datos históricos y rankings</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 font-bold text-xs">MTC</div>
+                    <span class="text-xs font-medium text-slate-300">Meteoclimatic</span>
+                </a>
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-blue-400 font-bold text-xs">WL</div>
+                    <span class="text-xs font-medium text-slate-300">WeatherLink</span>
+                </a>
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-amber-400 font-bold text-xs">WU</div>
+                    <span class="text-xs font-medium text-slate-300">Wunderground</span>
+                </a>
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-cyan-400 font-bold text-xs">WC</div>
+                    <span class="text-xs font-medium text-slate-300">WeatherCloud</span>
+                </a>
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-emerald-400 font-bold text-xs">AWK</div>
+                    <span class="text-xs font-medium text-slate-300">AWEKAS</span>
+                </a>
+                <a href="#" target="_blank" class="glass-hover bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-rose-400 font-bold text-xs">WND</div>
+                    <span class="text-xs font-medium text-slate-300">Windy</span>
+                </a>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-slate-500 pt-6 space-y-1">
+            <p>© 2026 Observatorio Meteorológico · Datos vía WeatherLink API v2 (Caché 15 min)</p>
+            <p>Inspirado en <a href="https://github.io" target="_blank" class="text-sky-400 hover:underline">MeteoTetuán</a></p>
+        </footer>
+    </main>
+
+ <script>
+        lucide.createIcons();
+        const PROXY_URL = "https://w5.lt";
+
+        const fToC = (f) => f !== null && f !== undefined ? ((f - 32) * 5 / 9).toFixed(1) : "--";
+        const inHgToHpa = (inhg) => inhg !== null && inhg !== undefined ? (inhg * 33.86389).toFixed(1) : "----.-";
+        const mphToKmh = (mph) => mph !== null && mph !== undefined ? (mph * 1.60934).toFixed(1) : "--";
+
+        function degToCompass(num) {
+            if (num === null || num === undefined) return "--";
+            const val = Math.floor((num / 22.5) + 0.5);
+            const arr = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+            return arr[(val % 16)];
+        }
+
+        function translateBarTrend(trend) {
+            if (trend === null || trend === undefined) return "Estable";
+            if (trend >= 60) return "Subiendo rápido ↑↑";
+            if (trend >= 20) return "Subiendo ↑";
+            if (trend <= -60) return "Bajando rápido ↓↓";
+            if (trend <= -20) return "Bajando ↓";
+            return "Estable →";
+        }
+
+        function translateAQI(desc) {
+            const map = {
+                "Good": { text: "Buena", color: "emerald" },
+                "Moderate": { text: "Moderada", color: "amber" },
+                "Unhealthy for Sensitive Groups": { text: "Dañina (Sensibles)", color: "orange" },
+                "Unhealthy": { text: "Dañina", color: "rose" },
+                "Very Unhealthy": { text: "Muy Dañina", color: "purple" },
+                "Hazardous": { text: "Peligrosa", color: "red" }
+            };
+            return map[desc] || { text: desc || "Sin datos", color: "slate" };
+        }
+
+        async function fetchWeatherData() {
+            const refreshIcon = document.getElementById('refresh-icon');
+            const errorBanner = document.getElementById('error-banner');
+            refreshIcon.classList.add('animate-spin');
+
+            try {
+                const response = await fetch(PROXY_URL);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+
+                const weatherSensor = json.sensors.find(s => s.data_structure_type === 2 || s.sensor_type === 37);
+                const airSensor = json.sensors.find(s => s.data_structure_type === 16 || s.sensor_type === 323);
+
+                if (weatherSensor && weatherSensor.data && weatherSensor.data.length > 0) {
+                    const d = weatherSensor.data[0];
+                    const date = new Date(d.ts * 1000);
+                    document.getElementById('last-update').textContent = `Actualizado: ${date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
+
+                    document.getElementById('temp-out').textContent = fToC(d.temp_out);
+                    document.getElementById('temp-in').textContent = fToC(d.temp_in);
+                    document.getElementById('dew-point').textContent = fToC(d.dew_point);
+
+                    const feels = d.temp_out < 50 ? d.wind_chill : d.heat_index;
+                    document.getElementById('feels-like').textContent = fToC(feels);
+
+                    document.getElementById('hum-out').textContent = d.hum_out ?? "--";
+                    document.getElementById('hum-in').textContent = d.hum_in ?? "--";
+
+                    document.getElementById('barometer').textContent = inHgToHpa(d.bar);
+                    document.getElementById('bar-trend').textContent = translateBarTrend(d.bar_trend);
+
+                    document.getElementById('wind-speed').textContent = mphToKmh(d.wind_speed);
+                    document.getElementById('wind-gust').textContent = mphToKmh(d.wind_gust_10_min);
+                    document.getElementById('wind-avg').textContent = mphToKmh(d.wind_speed_10_min_avg);
+                    document.getElementById('wind-deg').textContent = d.wind_dir ?? "--";
+                    document.getElementById('wind-dir-text').textContent = degToCompass(d.wind_dir);
+
+                    if (d.wind_dir !== null) {
+                        document.getElementById('wind-arrow').style.transform = `rotate(${d.wind_dir + 180}deg)`;
+                    }
+
+                    document.getElementById('rain-day').textContent = (d.rain_day_mm ?? 0).toFixed(1);
+                    document.getElementById('rain-rate').textContent = (d.rain_rate_mm ?? 0).toFixed(1);
+                    document.getElementById('rain-month').textContent = (d.rain_month_mm ?? 0).toFixed(1);
+                    document.getElementById('rain-year').textContent = (d.rain_year_mm ?? 0).toFixed(1);
+
+                    if (d.forecast_desc) {
+                        document.getElementById('davis-forecast').textContent = `Davis: ${d.forecast_desc}`;
+                    }
+                }
+
+                if (airSensor && airSensor.data && airSensor.data.length > 0) {
+                    const a = airSensor.data[0];
+                    const aqiVal = Math.round(a.aqi_val ?? a.aqi_nowcast_val ?? 0);
+                    const aqiInfo = translateAQI(a.aqi_desc);
+
+                    document.getElementById('aqi-val').textContent = aqiVal;
+                    document.getElementById('aqi-desc').textContent = aqiInfo.text;
+                    document.getElementById('pm-1').textContent = (a.pm_1 ?? 0).toFixed(1);
+                    document.getElementById('pm-25').textContent = (a.pm_2p5 ?? 0).toFixed(1);
+                    document.getElementById('pm-10').textContent = (a.pm_10 ?? 0).toFixed(1);
+                }
+
+                errorBanner.classList.add('hidden');
+            } catch (err) {
+                document.getElementById('error-text').textContent = "Error al conectar con el proxy: " + err.message;
+                errorBanner.classList.remove('hidden');
+            } finally {
+                setTimeout(() => refreshIcon.classList.remove('animate-spin'), 500);
+            }
+        }
+
+        fetchWeatherData();
+        setInterval(fetchWeatherData, 300000);
+    </script>
+</body>
+</html>
