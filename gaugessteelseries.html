@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MeteoTetuán Gauges</title>
+  <style>
+    /* Elimina márgenes y bloquea cualquier scroll en la página principal */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000; /* Fondo opcional por si tarda en cargar */
+    }
+
+    /* Fuerza el iframe a un ancho fijo de escritorio (no responsive) y escala al 100% */
+    .iframe-contenedor {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    iframe {
+      /* Dimensiones fijas tipo escritorio para evitar el modo responsive */
+      width: 1280px;
+      height: 800px;
+      border: none;
+      overflow: hidden;
+      display: block;
+      /* Escala automáticamente el contenido fijo al tamaño exacto de la pantalla */
+      transform-origin: 0 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="iframe-contenedor">
+    <iframe 
+      id="gaugesFrame"
+      src="https://meteotetuan.w5.lt/SteelSeries-Weather-Gauges-master/web_server/gauges-ss-basic.html" 
+      scrolling="no">
+    </iframe>
+  </div>
+
+  <script>
+    // Ajusta la escala dinámicamente para que los 1280x800px encajen al 100% en cualquier pantalla sin scroll
+    function escalarIframe() {
+      const iframe = document.getElementById('gaugesFrame');
+      const anchoBase = 1280;
+      const altoBase = 800;
+
+      const escalaX = window.innerWidth / anchoBase;
+      const escalaY = window.innerHeight / altoBase;
+
+      iframe.style.transform = `scale(${escalaX}, ${escalaY})`;
+    }
+
+    window.addEventListener('resize', escalarIframe);
+    window.addEventListener('load', escalarIframe);
+    escalarIframe();
+  </script>
+
+</body>
+</html>
