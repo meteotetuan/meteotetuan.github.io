@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <!-- Fuerza a cualquier dispositivo (móvil/tablet) a renderizar la página como un escritorio de 1280px -->
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>MeteoTetuán Gauges</title>
   <style>
     html, body {
@@ -9,63 +11,24 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden;
-      background-color: #111; /* Color de fondo para los bordes sobrantes */
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .iframe-contenedor {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      overflow: hidden; /* Bloquea cualquier scroll */
     }
 
     iframe {
-      /* Resolución base fija */
-      width: 1280px;
-      height: 800px;
+      width: 100%;
+      height: 100%;
       border: none;
+      display: block;
       overflow: hidden;
-      flex-shrink: 0;
-      transform-origin: center center;
     }
   </style>
 </head>
 <body>
 
-  <div class="iframe-contenedor">
-    <iframe 
-      id="gaugesFrame"
-      src="https://meteotetuan.w5.lt/SteelSeries-Weather-Gauges-master/web_server/gauges-ss-basic.html" 
-      scrolling="no">
-    </iframe>
-  </div>
-
-  <script>
-    function escalarSinDeformar() {
-      const iframe = document.getElementById('gaugesFrame');
-      const anchoBase = 1280;
-      const altoBase = 800;
-
-      const escalaX = window.innerWidth / anchoBase;
-      const escalaY = window.innerHeight / altoBase;
-      
-      // Elegimos la escala menor para que quepa entero sin cortarse ni estirarse
-      const escalaUniforme = Math.min(escalaX, escalaY);
-
-      iframe.style.transform = `scale(${escalaUniforme})`;
-    }
-
-    window.addEventListener('resize', escalarSinDeformar);
-    window.addEventListener('load', escalarSinDeformar);
-    escalarSinDeformar();
-  </script>
+  <iframe 
+    src="https://meteotetuan.w5.lt/SteelSeries-Weather-Gauges-master/web_server/gauges-ss-basic.html" 
+    scrolling="no">
+  </iframe>
 
 </body>
 </html>
