@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <!-- Fuerza a cualquier dispositivo (móvil/tablet) a renderizar la página como un escritorio de 1280px -->
-  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Ajusta el lienzo al ancho exacto de la cuadrícula de 3 columnas (600px) -->
+  <meta name="viewport" content="width=600, user-scalable=no">
   <title>MeteoTetuán Gauges</title>
   <style>
     html, body {
@@ -11,7 +11,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden; /* Bloquea cualquier scroll */
+      overflow: hidden;
+      background-color: #ffffff;
     }
 
     iframe {
