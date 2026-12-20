@@ -631,10 +631,6 @@
         if (!res.ok) throw new Error("Error al obtener históricos.");
         const ext = await res.json();
 
-        document.getElementById('et-day').innerHTML   = `${ext.et_diaria !== undefined ? ext.et_diaria.toFixed(2) : '--'} <span class="unidad">mm</span>`;
-        document.getElementById('et-month').innerHTML = `${ext.et_mensual !== undefined ? ext.et_mensual.toFixed(1) : '--'} <span class="unidad">mm</span>`;
-        document.getElementById('et-year').innerHTML  = `${ext.et_anual !== undefined ? ext.et_anual.toFixed(1) : '--'} <span class="unidad">mm</span>`;
-
         document.getElementById('ext-temp-max').innerHTML   = `${ext.temp_max !== null ? ext.temp_max.toFixed(1) : '--'}&deg;C`;
         document.getElementById('ext-temp-max-h').innerText = ext.temp_max_hora || '--:--';
         document.getElementById('ext-temp-min').innerHTML   = `${ext.temp_min !== null ? ext.temp_min.toFixed(1) : '--'}&deg;C`;
@@ -853,7 +849,23 @@
       }
       subCon.innerText = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
     }  
-  
+ async function actualizarETConsola() {
+      try {
+        const dom = "meteotetuan." + "w5.lt";
+        const res = await fetch("https://" + dom + "/historicotetuan/et_consola_proxy.php");
+        if (!res.ok) throw new Error("Error al obtener ET de la consola.");
+        const et = await res.json();
+
+        if (et.et_diaria !== null)  document.getElementById('et-day').innerHTML   = `${et.et_diaria.toFixed(2)} <span class="unidad">mm</span>`;
+        if (et.et_mensual !== null) document.getElementById('et-month').innerHTML = `${et.et_mensual.toFixed(1)} <span class="unidad">mm</span>`;
+        if (et.et_anual !== null)   document.getElementById('et-year').innerHTML  = `${et.et_anual.toFixed(1)} <span class="unidad">mm</span>`;
+      } catch (error) {
+        console.error("Error en ET Consola:", error);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", actualizarETConsola);
+    setInterval(actualizarETConsola, 900000);    
   </script>
 </body>
 </html>
