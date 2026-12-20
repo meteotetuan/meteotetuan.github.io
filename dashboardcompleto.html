@@ -452,6 +452,39 @@
         <p class="valor" id="eco-rayos-estado" style="font-size: 1.25rem;">Sin actividad</p>
       </div>
     </div>
+
+<div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>
+
+    <!-- FILA DE RIESGOS CALCULADOS -->
+    <div class="fila-grid">
+      <div class="tarjeta" id="card-riesgo-incendio" style="background-color: #2ecc71;">
+        <div class="icono">🔥</div>
+        <h3>Riesgo de Incendio</h3>
+        <p class="valor" id="val-riesgo-incendio" style="font-size: 1.4rem;">Bajo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-incendio">Regla 30-30-30 / CBI</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-riesgo-helada" style="background-color: #2ecc71;">
+        <div class="icono">🥶</div>
+        <h3>Riesgo de Helada</h3>
+        <p class="valor" id="val-riesgo-helada" style="font-size: 1.4rem;">Nulo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-helada">T&ordf; y Roc&iacute;o</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-riesgo-niebla" style="background-color: #2ecc71;">
+        <div class="icono">🌫️</div>
+        <h3>Riesgo de Niebla</h3>
+        <p class="valor" id="val-riesgo-niebla" style="font-size: 1.4rem;">Bajo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-niebla">Dif. Roc&iacute;o: -- &deg;C</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-confort-termico" style="background-color: #3498db;">
+        <div class="icono">🌡️</div>
+        <h3>Confort T&eacute;rmico</h3>
+        <p class="valor" id="val-confort-termico" style="font-size: 1.4rem;">--</p>
+        <div><span class="extremo-hora" id="sub-confort-termico">Tetu&aacute;n (Madrid)</span></div>
+      </div>
+    </div>
     
 <div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
 
@@ -576,15 +609,22 @@
         document.getElementById('current-rain-history').innerHTML = `${d.PREC_M ? d.PREC_M.toFixed(1) : '0.0'} / ${d.PREC_A ? d.PREC_A.toFixed(1) : '0.0'} <span class="unidad">mm</span>`;
         document.getElementById('current-gust10').innerHTML = `${mphToKmh(d.V10)} <span class="unidad">km/h</span>`;
 
-        if (d.TS) {
+     if (d.TS) {
           const fObj = new Date(d.TS * 1000);
           document.getElementById('sync-time').innerText = fObj.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) + " a las " + fObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
         }
+
+        calcularRiesgos(
+          parseFloat(FtoC(d.TEMP)),
+          parseFloat(d.HUM),
+          parseFloat(FtoC(d.DEW)),
+          parseFloat(mphToKmh(d.VEL)),
+          parseFloat(mphToKmh(d.V10))
+        );
       } catch (error) {
         console.error("Error en datos actuales:", error);
       }
     }
-
     async function actualizarExtremosYET() {
       try {
         const res = await fetch('https://meteotetuan.w5.lt/historicotetuan/weather_historic_proxy.php');
@@ -722,6 +762,98 @@
 
     document.addEventListener("DOMContentLoaded", actualizarEcowitt);
     setInterval(actualizarEcowitt, 120000);  
+  function calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh) {
+      if (isNaN(tempC) || isNaN(hum) || isNaN(dewC)) return;
+
+      // 1. RIESGO DE INCENDIO (Chandler Burning Index + Regla 30-30-30)
+      const cbi = (((110 - 1.373 * hum) - 0.54 * (10.20 - tempC)) * (124 * Math.pow(10, -0.0142 * hum))) / 60;
+      const cardInc = document.getElementById('card-riesgo-incendio');
+      const valInc  = document.getElementById('val-riesgo-incendio');
+      const subInc  = document.getElementById('sub-riesgo-incendio');
+
+      if ((tempC >= 30 && hum <= 30 && (gustKmh >= 30 || windKmh >= 30)) || cbi >= 90) {
+        valInc.innerText = "Extremo";
+        cardInc.style.backgroundColor = "#c0392b"; // Rojo oscuro
+      } else if (cbi >= 75) {
+        valInc.innerText = "Muy Alto";
+        cardInc.style.backgroundColor = "#e74c3c"; // Rojo
+      } else if (cbi >= 50) {
+        valInc.innerText = "Alto";
+        cardInc.style.backgroundColor = "#e67e22"; // Naranja
+      } else if (cbi >= 30) {
+        valInc.innerText = "Moderado";
+        cardInc.style.backgroundColor = "#f1c40f"; // Amarillo
+      } else {
+        valInc.innerText = "Bajo";
+        cardInc.style.backgroundColor = "#27ae60"; // Verde
+      }
+      subInc.innerText = `Índice CBI: ${Math.max(0, cbi).toFixed(0)}`;
+
+      // 2. RIESGO DE HELADA
+      const cardHel = document.getElementById('card-riesgo-helada');
+      const valHel  = document.getElementById('val-riesgo-helada');
+      const subHel  = document.getElementById('sub-riesgo-helada');
+
+      if (tempC <= 0.5) {
+        valHel.innerText = "Helada Activa";
+        cardHel.style.backgroundColor = "#2980b9"; // Azul intenso
+        subHel.innerText = `Temp: ${tempC.toFixed(1)} °C`;
+      } else if (tempC <= 3.0 && dewC <= 1.0 && windKmh <= 12) {
+        valHel.innerText = "Alto (Nocturno)";
+        cardHel.style.backgroundColor = "#3498db"; // Azul medio
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      } else if (tempC <= 5.5 && dewC <= 2.0) {
+        valHel.innerText = "Moderado";
+        cardHel.style.backgroundColor = "#00a8ff"; // Azul claro
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      } else {
+        valHel.innerText = "Nulo";
+        cardHel.style.backgroundColor = "#27ae60"; // Verde
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      }
+
+      // 3. RIESGO DE NIEBLA (Diferencia Temperatura - Punto de Rocío)
+      const spread = tempC - dewC;
+      const cardNie = document.getElementById('card-riesgo-niebla');
+      const valNie  = document.getElementById('val-riesgo-niebla');
+      const subNie  = document.getElementById('sub-riesgo-niebla');
+
+      if (spread <= 1.5 && hum >= 92 && windKmh <= 15) {
+        valNie.innerText = "Alto / Niebla";
+        cardNie.style.backgroundColor = "#7f8fa6"; // Gris niebla denso
+      } else if (spread <= 2.8 && hum >= 85) {
+        valNie.innerText = "Moderado / Bruma";
+        cardNie.style.backgroundColor = "#718093"; // Gris medio
+      } else {
+        valNie.innerText = "Bajo";
+        cardNie.style.backgroundColor = "#27ae60"; // Verde
+      }
+      subNie.innerText = `Dif. Rocío: ${spread.toFixed(1)} °C`;
+
+      // 4. CONFORT TÉRMICO GENERAL
+      const cardCon = document.getElementById('card-confort-termico');
+      const valCon  = document.getElementById('val-confort-termico');
+      const subCon  = document.getElementById('sub-confort-termico');
+
+      if (tempC < 5) {
+        valCon.innerText = "Muy Frío";
+        cardCon.style.backgroundColor = "#273c75";
+      } else if (tempC < 13) {
+        valCon.innerText = "Fresco / Frío";
+        cardCon.style.backgroundColor = "#487eb0";
+      } else if (tempC <= 25) {
+        valCon.innerText = "Confortable";
+        cardCon.style.backgroundColor = "#27ae60";
+      } else if (tempC <= 31) {
+        valCon.innerText = "Cálido";
+        cardCon.style.backgroundColor = "#e67e22";
+      } else {
+        valCon.innerText = "Calor Intenso";
+        cardCon.style.backgroundColor = "#c0392b";
+      }
+      subCon.innerText = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
+    }  
+  
   </script>
 </body>
 </html>
