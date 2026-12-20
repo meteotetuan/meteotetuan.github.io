@@ -852,7 +852,7 @@
  async function actualizarETConsola() {
       try {
         const dom = "meteotetuan." + "w5.lt";
-        const res = await fetch("https://" + dom + "/historicotetuan/et_consola_proxy.php");
+        const res = await fetch("https://" + dom + "/et_consola_proxy.php");
         if (!res.ok) throw new Error("Error al obtener ET de la consola.");
         const et = await res.json();
 
