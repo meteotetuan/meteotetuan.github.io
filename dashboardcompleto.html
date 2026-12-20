@@ -425,6 +425,36 @@
       </div>
     </div>
 
+<div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
+
+    <!-- FILA 8: ASTRONOMÍA LOCAL -->
+    <div class="fila-grid">
+      <div class="tarjeta" style="background-color: #e58e26;">
+        <div class="icono">🌅</div>
+        <h3>Amanecer</h3>
+        <p class="valor" id="astro-sunrise">--:--</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #b71540;">
+        <div class="icono">🌇</div>
+        <h3>Atardecer</h3>
+        <p class="valor" id="astro-sunset">--:--</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #1e3799;">
+        <div class="icono">☀️</div>
+        <h3>Duraci&oacute;n del D&iacute;a</h3>
+        <p class="valor" id="astro-daylight" style="font-size: 1.75rem;">--h --m</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #2f3640;">
+        <div class="icono" id="astro-moon-icon">🌕</div>
+        <h3>Fase Lunar</h3>
+        <p class="valor" id="astro-moon-text" style="font-size: 1.25rem;">--</p>
+        <div><span class="extremo-hora" id="astro-moon-illum">Iluminaci&oacute;n: --%</span></div>
+      </div>
+    </div>
+    
   </div> <!-- CIERRE DEL DASHBOARD-GRID -->
   
   <div class="center-wrapper">
@@ -583,6 +613,57 @@
 
     document.addEventListener("DOMContentLoaded", refrescarTodo);
     setInterval(refrescarTodo, 150000);
+ function actualizarAstronomia() {
+      const lat = 40.4605; // Tetuán, Madrid
+      const lon = -3.6976;
+      const now = new Date();
+      const rad = Math.PI / 180;
+
+      // Día juliano y cálculo solar NOAA
+      const start = new Date(now.getFullYear(), 0, 0);
+      const doy = Math.floor((now - start) / 86400000);
+      const gamma = (2 * Math.PI / 365) * (doy - 1 + (12 - 12) / 24);
+      const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+      const ha = Math.acos((Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl)) / rad;
+
+      const tzOffsetMin = -now.getTimezoneOffset();
+      const sunriseMin = 720 - 4 * (lon + ha) - eqtime + tzOffsetMin;
+      const sunsetMin  = 720 - 4 * (lon - ha) - eqtime + tzOffsetMin;
+
+      const fmtMin = m => {
+        const h = Math.floor(m / 60);
+        const min = Math.round(m % 60);
+        return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      };
+
+      const diffMin = Math.round(sunsetMin - sunriseMin);
+      document.getElementById('astro-sunrise').innerText  = fmtMin(sunriseMin);
+      document.getElementById('astro-sunset').innerText   = fmtMin(sunsetMin);
+      document.getElementById('astro-daylight').innerText = `${Math.floor(diffMin / 60)}h ${String(diffMin % 60).padStart(2, '0')}m`;
+
+      // Fase lunar e iluminación
+      const lp = 2551443;
+      const newMoonRef = new Date(1970, 0, 7, 20, 35, 0).getTime() / 1000;
+      const phase = ((now.getTime() / 1000 - newMoonRef) % lp) / lp;
+      const illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) * 50);
+
+      let nombre = "Luna Llena", icono = "🌕";
+      if (phase < 0.03 || phase >= 0.97) { nombre = "Luna Nueva"; icono = "🌑"; }
+      else if (phase < 0.22) { nombre = "Creciente"; icono = "🌒"; }
+      else if (phase < 0.28) { nombre = "Cuarto Creciente"; icono = "🌓"; }
+      else if (phase < 0.47) { nombre = "Gibosa Creciente"; icono = "🌔"; }
+      else if (phase < 0.53) { nombre = "Luna Llena"; icono = "🌕"; }
+      else if (phase < 0.72) { nombre = "Gibosa Menguante"; icono = "🌖"; }
+      else if (phase < 0.78) { nombre = "Cuarto Menguante"; icono = "🌗"; }
+      else { nombre = "Menguante"; icono = "🌘"; }
+
+      document.getElementById('astro-moon-icon').innerText  = icono;
+      document.getElementById('astro-moon-text').innerText  = nombre;
+      document.getElementById('astro-moon-illum').innerText = `Iluminación: ${illum}%`;
+    }
+
+    document.addEventListener("DOMContentLoaded", actualizarAstronomia);    
   </script>
 </body>
 </html>
