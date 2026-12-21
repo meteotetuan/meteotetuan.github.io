@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Historial de Extremos - MeteoTetu&aacute;n</title>
+  <style>
+    /* DISEÑO VISUAL MATTE ELEGANTE - ESTÁTICO FIJO A 900PX PARA IFRAME */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f6f8;
+      margin: 0 auto;
+      padding: 15px;
+      color: #fff;
+      width: 900px;
+    }
+    
+    /* Contenedor estático */
+    .dashboard-grid {
+      width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Separador de sección discreto y elegante */
+    .seccion-titulo {
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 10px 0 -4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seccion-titulo::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #cbd5e0;
+    }
+
+    /* Configuración de 4 columnas perfectas para todas las filas */
+    .fila-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    /* Estilo Premium de Tarjeta */
+    .tarjeta {
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .icono {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+      opacity: 0.9;
+    }
+    
+    .tarjeta h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+    
+    .valor {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    /* Sub-etiquetas para pares Máx/Mín en extremos */
+    .extremo-par {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 2px;
+      gap: 6px;
+    }
+    .extremo-bloque {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .extremo-tag {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.75);
+      font-weight: 600;
+    }
+    .extremo-dato {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* PALETA DE COLORES ORIGINALES */
+    .temp { background-color: #4a69bd; }       /* Azul Jeans */
+    .hum { background-color: #60a3bc; }        /* Azul Pastel */
+    .viento { background-color: #3c6382; }     /* Azul Pizarra */
+    .presion { background-color: #38ada9; }    /* Turquesa Opaco */
+    .lluvia { background-color: #20b2aa; }     /* Verde Claro Marino */
+    .uv { background-color: #d4af37; }         /* Amarillo Oro Mate */
+    .solar { background-color: #fa983a; }      /* Naranja Ocre */
+
+    /* Barra inferior de sincronización */
+    .actualizado {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4a5568;
+      font-weight: 600;
+      background: #edf2f7;
+      padding: 8px 25px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 18px auto 0 auto;
+      border: 1px solid #e2e8f0;
+    }
+    .center-wrapper {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-grid">
+
+    <!-- BLOQUE 1: ESTADÍSTICAS DEL MES -->
+    <div class="seccion-titulo">🗓️ Estad&iacute;sticas del Mes</div>
+
+    <!-- FILA 1 MENSUAL: TEMP, HUMEDAD, PRESIÓN, RACHA -->
+    <div class="fila-grid">
+      <div class="tarjeta temp">
+        <div class="icono">🌡</div>
+        <h3>Temperatura Mes</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="month-tmax">-- &deg;C</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="month-tmin">-- &deg;C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta hum">
+        <div class="icono">💧</div>
+        <h3>Humedad Relativa Mes</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="month-hmax">-- %</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="month-hmin">-- %</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta presion">
+        <div class="icono">◉</div>
+        <h3>Presi&oacute;n Mes</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="month-pmax">-- hPa</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="month-pmin">-- hPa</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta viento">
+        <div class="icono">💨</div>
+        <h3>Racha M&aacute;xima Mes</h3>
+        <p class="valor" id="month-vmax">-- km/h</p>
+      </div>
+    </div>
+
+    <!-- FILA 2 MENSUAL: RADIACIÓN, UV, LLUVIA ACUMULADA -->
+    <div class="fila-grid">
+      <div class="tarjeta solar">
+        <div class="icono">☀</div>
+        <h3>Radiaci&oacute;n M&aacute;xima Mes</h3>
+        <p class="valor" id="month-rmax">-- W/m2</p>
+      </div>
+
+      <div class="tarjeta uv">
+        <div class="icono">☀</div>
+        <h3>&Iacute;ndice UV M&aacute;ximo Mes</h3>
+        <p class="valor" id="month-uvmax">-- UVI</p>
+      </div>
+
+      <div class="tarjeta lluvia" style="grid-column: span 2;">
+        <div class="icono">☔</div>
+        <h3>Lluvia Mensual Acumulada</h3>
+        <p class="valor" id="month-rain">-- l/m2</p>
+      </div>
+    </div>
+    
+    <!-- BLOQUE 2: ESTADÍSTICAS DEL AÑO -->
+    <div class="seccion-titulo">📅 Estad&iacute;sticas del A&ntilde;o</div>
+
+    <!-- FILA 1 ANUAL: TEMP, HUMEDAD, PRESIÓN, RACHA -->
+    <div class="fila-grid">
+      <div class="tarjeta temp">
+        <div class="icono">🌡</div>
+        <h3>Temperatura A&ntilde;o</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="year-tmax">-- &deg;C</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="year-tmin">-- &deg;C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta hum">
+        <div class="icono">💧</div>
+        <h3>Humedad Relativa A&ntilde;o</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="year-hmax">-- %</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="year-hmin">-- %</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta presion">
+        <div class="icono">◉</div>
+        <h3>Presi&oacute;n A&ntilde;o</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="year-pmax">-- hPa</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="year-pmin">-- hPa</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta viento">
+        <div class="icono">💨</div>
+        <h3>Racha M&aacute;xima A&ntilde;o</h3>
+        <p class="valor" id="year-vmax">-- km/h</p>
+      </div>
+    </div>
+
+    <!-- FILA 2 ANUAL: RADIACIÓN, UV, LLUVIA ACUMULADA -->
+    <div class="fila-grid">
+      <div class="tarjeta solar">
+        <div class="icono">☀</div>
+        <h3>Radiaci&oacute;n M&aacute;xima A&ntilde;o</h3>
+        <p class="valor" id="year-rmax">-- W/m2</p>
+      </div>
+
+      <div class="tarjeta uv">
+        <div class="icono">☀</div>
+        <h3>&Iacute;ndice UV M&aacute;ximo A&ntilde;o</h3>
+        <p class="valor" id="year-uvmax">-- UVI</p>
+      </div>
+
+      <div class="tarjeta lluvia" style="grid-column: span 2;">
+        <div class="icono">☔</div>
+        <h3>Lluvia Anual Acumulada</h3>
+        <p class="valor" id="year-rain">-- l/m2</p>
+      </div>
+    </div>
+
+  </div> <!-- CIERRE DEL DASHBOARD-GRID -->
+      
+  <div class="center-wrapper">
+    <div class="actualizado">&Uacute;ltima actualizaci&oacute;n: <span id="sync-time">--/--/---- --:--</span></div>
+  </div>
+
+  <script>
+    async function actualizarMeteo() {
+      try {
+        const respuesta = await fetch('https://w5.lt');
+        const data = await respuesta.json();
+
+        // 2. ASIGNACIÓN ESTADÍSTICAS MENSUALES (MES)
+        document.getElementById('month-tmax').innerText = `${data.dades_mes.TMax_m} °C`;
+        document.getElementById('month-tmin').innerText = `${data.dades_mes.TMin_m} °C`;
+        document.getElementById('month-hmax').innerText = `${data.dades_mes.HMax_m} %`;
+        document.getElementById('month-hmin').innerText = `${data.dades_mes.HMin_m} %`;
+        document.getElementById('month-pmax').innerText = `${data.dades_mes.PMax_m} hPa`;
+        document.getElementById('month-pmin').innerText = `${data.dades_mes.PMin_m} hPa`;
+        document.getElementById('month-vmax').innerText = `${data.dades_mes.VMax_m} km/h`;
+        document.getElementById('month-rmax').innerText = `${data.dades_mes.RMax_m} W/m2`;
+        document.getElementById('month-uvmax').innerText = `${data.dades_mes.UVMax_m} UVI`;
+        document.getElementById('month-rain').innerText = `${data.dades_mes.PPT_m} l/m2`;
+
+        // 3. ASIGNACIÓN ESTADÍSTICAS ANUALES (AÑO)
+        document.getElementById('year-tmax').innerText = `${data.dades_any.TMax_a} °C`;
+        document.getElementById('year-tmin').innerText = `${data.dades_any.TMin_a} °C`;
+        document.getElementById('year-hmax').innerText = `${data.dades_any.HMax_a} %`;
+        document.getElementById('year-hmin').innerText = `${data.dades_any.HMin_a} %`;
+        document.getElementById('year-pmax').innerText = `${data.dades_any.PMax_a} hPa`;
+        document.getElementById('year-pmin').innerText = `${data.dades_any.PMin_a} hPa`;
+        document.getElementById('year-vmax').innerText = `${data.dades_any.VMax_a} km/h`;
+        document.getElementById('year-rmax').innerText = `${data.dades_any.RMax_a} W/m2`;
+        document.getElementById('year-uvmax').innerText = `${data.dades_any.UVMax_a} UVI`;
+        document.getElementById('year-rain').innerText = `${data.dades_any.PPT_a} l/m2`;
+
+        // 4. BARRA DE SINCRONIZACIÓN
+        document.getElementById('sync-time').innerText = `${data.dades_act.DATA} a las ${data.dades_act.HORA}`;
+
+      } catch (error) {
+        console.error("Error al actualizar los extremos meteorológicos:", error);
+      }
+    }
+
+    // Ejecución inicial al cargar la página
+    actualizarMeteo();
+    
+    // Auto-actualización interna cada 10 minutos (600000 ms)
+    setInterval(actualizarMeteo, 600000);
+  </script>
+</body>
+</html>
