@@ -11,23 +11,17 @@
       padding: 0;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f4f4;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Evita doble barra de desplazamiento */
     }
 
     .contenedor-meteo {
       width: 100%;
-      height: 1600px; /* Más alto en ordenador para gráficas y tablas */
+      height: 100dvh; /* Se adapta exactamente al alto visible del iPhone */
       border: none;
       display: block;
-    }
-
-    /* Ajuste automático para pantallas de móvil como el iPhone */
-    @media (max-width: 768px) {
-      .contenedor-meteo {
-        height: 2600px; /* Altura extra en móvil para evitar doble scroll */
-      }
     }
   </style>
 </head>
@@ -36,8 +30,7 @@
   <iframe 
     src="https://meteotetuan.w5.lt/cumulus/webfiles/index.htm" 
     class="contenedor-meteo"
-    title="Estación meteorológica MeteoTetuán"
-    loading="lazy">
+    title="Estación meteorológica MeteoTetuán">
   </iframe>
 
 </body>
