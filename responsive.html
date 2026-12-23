@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Mantiene el ancho fijo también en móvil -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="description"
+        content="MeteoTetuán. Datos meteorológicos en tiempo real desde Tetuán, Madrid."
+    >
+
+    <title>MeteoTetuán</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+	    <style>
+
+        /* =========================================================
+           GENERAL
+        ========================================================= */
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #222222;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .web {
+            width: 1000px;
+            margin: 0 auto;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: #245b8a;
+            text-decoration: none;
+        }
+
+        a:visited {
+            color: #245b8a;
+        }
+
+        a:hover {
+            color: #173f63;
+            text-decoration: underline;
+        }
+
+
+        /* =========================================================
+           LOGO
+        ========================================================= */
+
+        h1 {
+            margin: 28px 0 18px;
+            color: #245b8a;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           ENCABEZADO
+        ========================================================= */
+
+        .encabezado {
+            position: relative;
+            width: 1000px;
+            overflow: hidden;
+        }
+
+        .encabezado img {
+            width: 1000px;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        /*
+           Difuminado muy ligero en los laterales
+           para integrar la foto con el fondo blanco.
+        */
+
+        .encabezado::before,
+        .encabezado::after {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            z-index: 2;
+            width: 75px;
+            content: "";
+            pointer-events: none;
+        }
+
+        .encabezado::before {
+            left: 0;
+            background: linear-gradient(
+                to right,
+                rgba(255,255,255,0.95),
+                rgba(255,255,255,0)
+            );
+        }
+
+        .encabezado::after {
+            right: 0;
+            background: linear-gradient(
+                to left,
+                rgba(255,255,255,0.95),
+                rgba(255,255,255,0)
+            );
+        }
+
+
+        /* =========================================================
+           MENÚ
+        ========================================================= */
+
+        .menu {
+            padding: 14px 0;
+            text-align: center;
+        }
+
+        .menu a {
+            margin: 0 6px;
+            font-size: 13px;
+        }
+
+
+        /* =========================================================
+           SECCIONES
+        ========================================================= */
+
+        section {
+            padding: 38px 0;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            font-size: 20px;
+            font-weight: normal;
+            text-align: center;
+        }
+
+        .intro {
+            width: 760px;
+            margin: 0 auto 25px;
+            color: #555555;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           ESTADO ONLINE
+        ========================================================= */
+
+        .titulo-estado {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .estado-online {
+            display: inline-flex;
+            align-items: center;
+            color: #555555;
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+        .piloto-online {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 5px;
+            background: #20b520;
+            border-radius: 50%;
+            animation: parpadeo 1.4s infinite;
+        }
+
+        @keyframes parpadeo {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+
+        }
+
+
+        /* =========================================================
+           WEATHERLINK
+        ========================================================= */
+
+        .weatherlink {
+            width: 1070px;
+            margin: 0 auto;
+            overflow: auto;
+        }
+
+        .weatherlink iframe {
+            display: block;
+            width: 1040px;
+            height: 570px;
+            margin: 0 auto;
+            border: 0;
+        }
+
+
+        /* =========================================================
+           BOTÓN DATOS COMPLETOS
+        ========================================================= */
+
+        .datos-completos {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .boton-datos {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            background: #245b8a;
+            border: 1px solid #245b8a;
+            border-radius: 9px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(36, 91, 138, 0.16);
+            transition: background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+        }
+
+        .boton-datos:visited {
+            color: #ffffff;
+        }
+
+        .boton-datos:hover {
+            background: #1d4b72;
+            border-color: #1d4b72;
+            color: #ffffff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(36, 91, 138, 0.22);
+        }
+
+        .boton-datos svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+
+        /* =========================================================
+           WEBCAM
+        ========================================================= */
+
+        .webcam {
+            width: 900px;
+            margin: 0 auto;
+        }
+
+        .webcam img {
+            width: 900px;
+            height: auto;
+        }
+
+
+        /* =========================================================
+           RADAR Y SATÉLITE
+        ========================================================= */
+
+        .observacion {
+            display: flex;
+            justify-content: space-between;
+            width: 900px;
+            margin: 0 auto;
+        }
+
+        .observacion-bloque {
+            width: 430px;
+            text-align: center;
+        }
+
+        .observacion-bloque h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        .observacion-bloque img {
+            width: 430px;
+            height: 350px;
+            object-fit: contain;
+        }
+
+        .fuente {
+            margin-top: 7px;
+            color: #777777;
+            font-size: 11px;
+        }
+
+
+        /* =========================================================
+           WINDY
+        ========================================================= */
+
+        .windy {
+            width: 900px;
+            margin: 35px auto 0;
+            text-align: center;
+        }
+
+        .windy h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        .windy iframe {
+            display: block;
+            width: 900px;
+            height: 500px;
+            border: 0;
+        }
+
+
+        /* =========================================================
+           PREVISIÓN AEMET
+        ========================================================= */
+
+        /*
+           El iframe de AEMET genera bastante espacio blanco inferior.
+           Dejamos el iframe completo, pero recortamos visualmente
+           el contenedor.
+        */
+
+        .prevision {
+            width: 900px;
+            height: 720px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .prevision iframe {
+            display: block;
+            width: 900px;
+            height: 370px;
+            border: 0;
+        }
+
+        .fuente-prevision {
+            margin-top: 8px;
+            color: #777777;
+            font-size: 11px;
+            text-align: center;
+        }
+			
+        /* =========================================================
+           ESTACIÓN
+        ========================================================= */
+
+        .texto-estacion {
+            width: 1000px;
+            margin: 0 auto 22px;
+            color: #444444;
+            text-align: center;
+        }
+
+        .equipamiento {
+            width: 800px;
+            margin: 0 auto 28px;
+            text-align: center;
+        }
+
+        .equipamiento span:not(:last-child)::after {
+            content: " · ";
+            color: #888888;
+        }
+
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 900px;
+            margin: 0 auto;
+        }
+
+        .galeria img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+
+        /* =========================================================
+           ENLACES
+        ========================================================= */
+
+        .enlaces {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin: 0 auto;
+        }
+
+        .grupo {
+            width: 240px;
+        }
+
+        .grupo h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        .grupo ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .grupo li {
+            margin-bottom: 5px;
+        }
+
+
+        /* =========================================================
+           REDES METEOROLÓGICAS
+        ========================================================= */
+
+        .redes-meteo {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 24px 16px;
+            width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .redes-meteo a {
+            display: block;
+            margin: 0;
+            color: #444444;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .redes-meteo a:hover {
+            color: #245b8a;
+            text-decoration: none;
+        }
+
+        .redes-meteo img {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 8px;
+            border-radius: 14px;
+            object-fit: cover;
+            transition: transform .15s ease;
+        }
+
+        .redes-meteo a:hover img {
+            transform: translateY(-2px);
+        }
+
+        .texto-redes {
+            width: 760px;
+            margin: 0 auto 20px;
+            color: #555555;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           FOOTER
+        ========================================================= */
+
+        footer {
+            padding: 30px 0 45px;
+            color: #777777;
+            font-size: 11px;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           DATOS ACTUALES - RESUMEN HORIZONTAL
+        ========================================================= */
+
+        .resumen-meteo {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            width: 940px;
+            margin: 0 auto;
+        }
+
+        .dato-meteo {
+            box-sizing: border-box;
+            width: 220px;
+            min-height: 145px;
+            padding: 17px 10px 20px;
+            border: 1px solid;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .dato-meteo-icono {
+            display: block;
+            width: 28px;
+            height: 28px;
+            margin: 0 auto 6px;
+        }
+
+        .dato-meteo-icono svg {
+            display: block;
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .dato-meteo-nombre {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .dato-meteo-valor {
+            display: block;
+            font-size: 37px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .dato-temperatura {
+            background: #fff5f2;
+            border-color: #f2d5cc;
+            color: #b9573f;
+        }
+
+        .dato-humedad {
+            background: #f1f8fd;
+            border-color: #cfe3f1;
+            color: #3277a8;
+        }
+
+        .dato-presion {
+            background: #f4f6fa;
+            border-color: #d8dee8;
+            color: #596a82;
+        }
+
+        .dato-viento {
+            background: #f1faf7;
+            border-color: #cfe8df;
+            color: #39806c;
+        }
+
+        .dato-lluvia {
+            background: #f0f9fb;
+            border-color: #cce7ec;
+            color: #278095;
+        }
+
+        .dato-uv {
+            background: #fffbea;
+            border-color: #eee1aa;
+            color: #9b7a12;
+        }
+
+        .dato-solar {
+            background: #fff6e9;
+            border-color: #efd9b8;
+            color: #b46b20;
+        }
+
+        .dato-meteo .dato-meteo-nombre,
+        .dato-meteo .dato-meteo-valor {
+            color: inherit;
+        }
+
+
+        /* =========================================================
+           FACEBOOK
+        ========================================================= */
+
+        .facebook-bloque {
+            width: 560px;
+            margin: 25px auto 10px;
+            padding: 22px 20px 24px;
+            background: #f8fafc;
+            border: 1px solid #d9e2ea;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .facebook-bloque h2 {
+            margin: 0 0 16px;
+            color: #333333;
+            font-size: 18px;
+            font-weight: normal;
+        }
+
+        .facebook-contenido {
+            width: 500px;
+            margin: 0 auto;
+        }
+
+        .facebook-contenido iframe {
+            display: block;
+            width: 500px;
+            height: 500px;
+            margin: 0 auto;
+            border: 0;
+        }
+
+
+   /* =========================================================
+           TABLA INFORMES NOAA
+        ========================================================= */
+
+        .seccion-noaa {
+            width: 900px;
+            margin: 0 auto;
+        }
+
+        .tabla-noaa {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .tabla-noaa th {
+            background-color: #245b8a;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 10px 5px;
+            text-align: center;
+            border: 1px solid #245b8a;
+        }
+
+        .tabla-noaa td {
+            padding: 10px 5px;
+            text-align: center;
+            border: 1px solid #dddddd;
+        }
+
+        .tabla-noaa tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .tabla-noaa tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .tabla-noaa td.mes-vacio {
+            color: #bbbbbb;
+            font-style: italic;
+        }
+		
+ /* =========================================================
+       ADAPTACIÓN RESPONSIVE MÓVIL Y TABLET
+    ========================================================= */
+    * { box-sizing: border-box; }
+
+    @media (max-width: 1040px) {
+      .web, .encabezado, .encabezado img, .intro, .webcam, .webcam img,
+      .observacion, .windy, .windy iframe, .prevision, .prevision iframe,
+      .texto-estacion, .equipamiento, .galeria, .enlaces, .texto-redes,
+      .resumen-meteo, .seccion-noaa, .facebook-bloque, .facebook-contenido,
+      .facebook-contenido iframe, .weatherlink, .weatherlink iframe {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .web { padding: 0 14px; }
+      h1 { font-size: 28px; margin: 20px 0 14px; }
+      .encabezado img { height: 140px; }
+      .encabezado::before, .encabezado::after { width: 25px; }
+
+      .menu {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 10px;
+        line-height: 1.8;
+      }
+
+      /* Radar y satélite apilados en móvil */
+      .observacion {
+        flex-direction: column;
+        gap: 24px;
+      }
+      .observacion-bloque { width: 100% !important; }
+      .observacion-bloque img { width: 100% !important; height: auto !important; }
+
+      .windy iframe { height: 380px !important; }
+      .prevision { height: auto !important; overflow: visible !important; }
+
+      /* Tabla NOAA con scroll horizontal suave solo dentro de la tabla */
+      .seccion-noaa { overflow-x: auto; }
+      .tabla-noaa { min-width: 600px; }
+
+      /* Galería y enlaces */
+      .galeria { grid-template-columns: repeat(2, 1fr); }
+      .galeria img { height: 150px; }
+      .enlaces { flex-direction: column; gap: 20px; }
+      .grupo { width: 100%; }
+
+      /* Redes meteorológicas */
+      .redes-meteo {
+        width: 100% !important;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px 10px;
+      }
+
+      /* Widgets inferiores centrados y sin desbordar */
+      iframe[src*="weatherlink.com"],
+      iframe[src*="meteoblue.com"],
+      img[src*="logoweb.jpg"],
+      img[src*="6163wl.jpg"],
+      img[src*="wildweds.jpeg"] {
+        max-width: 100% !important;
+        height: auto;
+      }
+      img[src*="calidad"] { width: 36px !important; }
+    }
+
+    @media (max-width: 480px) {
+      .redes-meteo { grid-template-columns: repeat(3, 1fr); }
+      .galeria { grid-template-columns: 1fr; }
+    }		
+		
+			
+    </style>
+
+</head>
+
+<body>
+<div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_ES/sdk.js#xfbml=1&version=v21.0"></script>
+	
+<div class="web">
+
+
+    <!-- =========================================================
+         LOGO
+    ========================================================== -->
+
+    <h1>MeteoTetuán</h1>
+
+
+    <!-- =========================================================
+         ENCABEZADO
+    ========================================================== -->
+
+    <div class="encabezado" id="inicio">
+
+        <img
+            src="images/encabezado2.png" style="border-radius: 15px;"
+            alt="MeteoTetuán"
+        >
+
+    </div>
+
+
+    <!-- =========================================================
+         MENÚ
+    ========================================================== -->
+
+    <div class="menu">
+
+        <a href="#webcam">Webcam</a> |
+
+		<a href="#graficos">Gráficos</a> |
+		
+        <a href="#observacion">Observación</a> |
+
+        <a href="#prevision">Previsión</a> |
+		
+       <a href="#archivo">Archivo</a> |		
+
+        <a href="#estacion">Estación</a> |
+
+        <a href="#redes">Redes</a> |
+
+        <a href="#enlaces">Enlaces</a>
+
+    </div>
+
+
+    <!-- =========================================================
+         DATOS ACTUALES
+    ========================================================== -->
+
+    <section id="actual">
+
+        <h2 class="titulo-estado">
+
+            Datos actuales
+
+            <span class="estado-online">
+
+                <span class="piloto-online"></span>
+
+                Online
+
+            </span>
+
+        </h2>
+
+
+        <p class="intro">
+
+            Estación meteorológica de Madrid-Tetuán en tiempo real <br>
+			
+      </p>
+
+		
+        <div class="resumen-meteo">
+
+<iframe id="iframe-dashboard" src="https://meteotetuan.github.io/dashboardcompleto.html" width="950" height="1870" frameborder="0" scrolling="no" style="border-radius: 15px;"></iframe>		
+
+  <div class="datos-completos">
+			
+            <a
+                class="boton-datos"
+                href="completos.html"
+                target="_blank"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19V9"></path>
+                    <path d="M10 19V5"></path>
+                    <path d="M16 19v-7"></path>
+                    <path d="M22 19H2"></path>
+                </svg>
+                Datos completos de la estación: históricos y valores extremos
+            </a>
+			
+		</div>				
+			
+	
+			
+		</div>		
+		  
+
+    </section>
+
+
+    <!-- =========================================================
+         WEBCAM
+    ========================================================== -->
+
+    <section id="webcam">
+
+        <h2>Webcam en directo</h2>
+
+        <div class="webcam">
+
+            <a
+                href="https://images-webcams.windy.com/06/1714715306/current/full/1714715306.jpg"
+                target="_blank">
+
+                <img
+                    id="imagenWebcam"
+                    src="https://images-webcams.windy.com/06/1714715306/current/full/1714715306.jpg"
+                    alt="Webcam MeteoTetuán"
+                 style="border-radius: 15px;">
+
+            </a>
+
+		 </div>
+  <div class="datos-completos">
+			
+            <a
+                class="boton-datos"
+                href="https://www.windy.com/es/-Cámaras-web-Madrid/webcams/1714715306?40.461,-3.700,16,i:pressure,p:cams"
+                target="_blank"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19V9"></path>
+                    <path d="M10 19V5"></path>
+                    <path d="M16 19v-7"></path>
+                    <path d="M22 19H2"></path>
+                </svg>
+                Timelapse webcam
+            </a>
+			
+		</div>						
+
+    </section>
+
+	 <!-- =========================================================
+         GRÁFICOS DIARIOS
+    ========================================================== -->
+
+    <section id="graficos">
+
+        <h2>Gráficos de evolución</h2>
+
+        <div class="webcam">
+
+<iframe src="https://meteotetuan.w5.lt/cumulus/webfiles/graficos.html" width="900" height="1290" frameborder="0" scrolling="no"></iframe>	<br>		
+        </div>
+
+    </section>	
+
+
+    <!-- =========================================================
+         RADAR Y SATÉLITE
+    ========================================================== -->
+
+    <section id="observacion">
+
+        <h2>Observación</h2>
+
+
+        <div class="observacion">
+
+
+            <!-- RADAR -->
+
+            <div class="observacion-bloque">
+
+                <h3>
+                    Radar de precipitación
+                </h3>
+
+                <a
+                    href="https://www.meteociel.fr/cartes_obs/radar/lastradar_sp.gif"
+                    target="_blank"
+                >
+
+                    <img
+                        id="imagenRadar"
+                        src="https://www.meteociel.fr/cartes_obs/radar/lastradar_sp.gif"
+                        alt="Radar de precipitación"
+                     >
+
+                </a>
+
+                <div class="fuente">
+
+                    Fuente:
+
+                    <a
+                        href="https://www.meteociel.fr/"
+                        target="_blank"
+                    >
+                        Meteociel
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- SATÉLITE -->
+
+            <div class="observacion-bloque">
+
+                <h3>
+                    Satélite
+                </h3>
+
+                <a
+                    href="https://modeles20.meteociel.fr/satellite/animsatvismtgsp.gif"
+                    target="_blank"
+                >
+
+                    <img
+                        id="imagenSatelite"
+                        src="https://modeles20.meteociel.fr/satellite/animsatvismtgsp.gif"
+                        alt="Imagen de satélite"
+                    >
+
+                </a>
+
+                <div class="fuente">
+
+                    Fuente:
+
+                    <a
+                        href="https://www.meteociel.fr/"
+                        target="_blank"
+                    >
+                        Meteociel
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =====================================================
+             MAPA WINDY
+        ====================================================== -->
+
+        <div class="windy">
+
+            <h3>
+                Mapa meteorológico
+            </h3>
+
+            <iframe
+                src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=8&overlay=wind&product=ecmwf&level=surface&lat=40.51&lon=-3.76"
+                title="Mapa meteorológico Windy"
+                frameborder="0"
+             style="border-radius: 15px;"></iframe>
+
+            <div class="fuente">
+
+                Fuente:
+
+                <a
+                    href="https://www.windy.com/"
+                    target="_blank"
+                >
+                    Windy
+                </a>
+
+            </div>
+
+  <!-- =====================================================
+             MAPA WINDY
+        ====================================================== -->
+
+        <div class="windy">
+
+            <h3>
+                Situación actual (Mapa CMI)
+            </h3>
+
+            <iframe
+                src="https://www.climameteoinfo.com/zona/mad/mapa.html"
+                title="Mapa meteorológico CMI"
+                frameborder="0"
+             style="border-radius: 15px;"></iframe>
+
+            <div class="fuente">
+
+                Fuente:
+
+                <a
+                    href="https://www.climameteoinfo.com/cmi.html"
+                    target="_blank"
+                >
+                    Climameteoinfo
+                </a>
+
+            </div>			
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         PREVISIÓN Meteograma
+    ========================================================== -->
+
+    <section id="prevision">
+
+        <h2>
+            Previsión (Meteograma 5 días)
+        </h2>
+
+
+        <div class="prevision">
+<iframe src="https://www.meteoblue.com/es/tiempo/widget/meteogram/madrid_espa%c3%b1a_3117735?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=e36b7e90a0d36f13&embed_key=614d6f8e5c6971fb&sig=81628c34f68947c1311e40d33aac978800a1c8373f237443953a8d1b329b57ca" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 100%;height: 700px;border: 0;overflow: hidden;"></iframe><div><!-- DO NOT REMOVE THIS LINK --><a href="https://www.meteoblue.com/es/tiempo/semana/index" target="_blank" rel="noopener">meteoblue</a></div>		
+	
+</div>
+    </section>
+
+ <!-- =========================================================
+         PREVISIÓN Ensemble
+    ========================================================== -->
+
+    <section id="">
+
+        <h2>
+            Previsión (Ensemble GFS)
+        </h2>
+
+		
+   <div class="prevision">
+<img src="https://wetterzentrale.de/es/ens_image.php?var=201&geoid=35669&model=gfs&member=ENS">		
+
+</div>		
+
+    </section>
+	
+	
+	 <!-- =========================================================
+         NOAA
+    ========================================================== -->
+ <section id="archivo">	
+<section class="seccion-noaa">	 
+        <h2>Archivos climáticos mensuales</h2>
+
+        <div class="intro">
+            Consulta los resúmenes mensuales detallados de la estación meteorológica generados de forma automática.
+        </div>
+
+        <table class="tabla-noaa">
+            <thead>
+                <tr>
+                    <th>Año</th>
+                    <th>Ene</th>
+                    <th>Feb</th>
+                    <th>Mar</th>
+                    <th>Abr</th>
+                    <th>May</th>
+                    <th>Jun</th>
+                    <th>Jul</th>
+                    <th>Ago</th>
+                    <th>Sep</th>
+                    <th>Oct</th>
+                    <th>Nov</th>
+                    <th>Dic</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Año 2023 -->
+                <tr>
+                    <td><strong>2023</strong></td>
+                    <td class="mes-vacio">Ene</td>
+                    <td class="mes-vacio">Feb</td>
+                    <td class="mes-vacio">Mar</td>
+                    <td class="mes-vacio">Abr</td>
+                    <td class="mes-vacio">May</td>
+                    <td class="mes-vacio">Jun</td>
+                    <td class="mes-vacio">Jul</td>
+                    <td class="mes-vacio">Ago</td>
+                    <td><a href="archivo/septiembre23wlk.pdf" target="_blank">Sep</a></td>
+                    <td><a href="archivo/octubre23wlk.pdf" target="_blank">Oct</a></td>
+                    <td><a href="archivo/noviembre23wlk.pdf" target="_blank">Nov</a></td>
+                    <td><a href="archivo/diciembre23wlk.pdf" target="_blank">Dic</a></td>
+                </tr>
+
+                <!-- Año 2024 -->
+                <tr>
+                    <td><strong>2024</strong></td>
+                    <td><a href="archivo/enero24wlk.pdf" target="_blank">Ene</a></td>
+                    <td><a href="archivo/febrero24wlk.pdf" target="_blank">Feb</a></td>
+                    <td><a href="archivo/marzo24wlk.pdf" target="_blank">Mar</a></td>
+                    <td><a href="archivo/abril24wlk.pdf" target="_blank">Abr</a></td>
+                    <td><a href="archivo/mayo24wlk.pdf" target="_blank">May</a></td>
+                    <td><a href="archivo/junio24wlk.pdf" target="_blank">Jun</a></td>
+                    <td><a href="archivo/julio24wlk.pdf" target="_blank">Jul</a></td>
+                    <td><a href="archivo/agosto24wlk.pdf" target="_blank">Ago</a></td>
+                    <td><a href="archivo/septiembre24wlk.pdf" target="_blank">Sep</a></td>
+                    <td><a href="archivo/octubre24wlk.pdf" target="_blank">Oct</a></td>
+                    <td><a href="archivo/noviembre24wlk.pdf" target="_blank">Nov</a></td>
+                    <td><a href="archivo/diciembre24wlk.pdf" target="_blank">Dic</a></td>
+                </tr>
+
+                <!-- Año 2025 -->
+                <tr>
+                    <td><strong>2025</strong></td>
+                    <td><a href="archivo/enero25wlk.pdf" target="_blank">Ene</a></td>
+                    <td><a href="archivo/febrero25wlk.pdf" target="_blank">Feb</a></td>
+                    <td><a href="archivo/marzo25wl.pdf" target="_blank">Mar</a></td>
+                    <td><a href="archivo/abril25wlk.pdf" target="_blank">Abr</a></td>
+                    <td><a href="archivo/mayo25wlk.pdf" target="_blank">May</a></td>
+                    <td><a href="archivo/junio25wlk.pdf" target="_blank">Jun</a></td>
+                    <td><a href="archivo/julio25wlk.pdf" target="_blank">Jul</a></td>
+                    <td><a href="archivo/agosto25wlk.pdf" target="_blank">Ago</a></td>
+                    <td><a href="archivo/septiembre25wlk.pdf" target="_blank">Sep</a></td>
+                    <td><a href="archivo/octubre25wlk.pdf" target="_blank">Oct</a></td>
+                    <td><a href="archivo/noviembre25wlk.pdf" target="_blank">Nov</a></td>
+                    <td><a href="archivo/diciembre25wlk.pdf" target="_blank">Dic</a></td>
+                </tr>
+
+                <!-- Año 2026 -->
+                <tr>
+                    <td><strong>2026</strong></td>
+                    <td><a href="archivo/enero26wlk.pdf" target="_blank">Ene</a></td>
+                    <td><a href="archivo/febrero26wlk.pdf" target="_blank">Feb</a></td>
+                    <td><a href="archivo/marzo26wlk.pdf" target="_blank">Mar</a></td>
+                    <td><a href="archivo/abril26wlk.pdf" target="_blank">Abr</a></td>
+                    <td><a href="archivo/mayo26wlk.pdf" target="_blank">May</a></td>
+                    <td><a href="archivo/junio26wlk.pdf" target="_blank">Jun</a></td>
+                    <td><a href="archivo/julio26wlk.pdf" target="_blank">Jul</a></td>
+                    <td><a href="archivo/agosto26wlk.pdf" target="_blank">Ago</a></td>
+                    <td><a href="archivo/septiembre26wlk.pdf" target="_blank">Sep</a></td>
+                    <td><a href="archivo/octubre26wlk.pdf" target="_blank">Oct</a></td>
+                    <td><a href="archivo/noviembre26wlk.pdf" target="_blank">Nov</td>
+                    <td class="mes-vacio">Dic</td>
+                </tr>
+
+                <!-- Año 2027 -->
+                <tr>
+                    <td><strong>2027</strong></td>
+                    <td class="mes-vacio">Ene</td>
+                    <td class="mes-vacio">Feb</td>
+                    <td class="mes-vacio">Mar</td>
+                    <td class="mes-vacio">Abr</td>
+                    <td class="mes-vacio">May</td>
+                    <td class="mes-vacio">Jun</td>
+                    <td class="mes-vacio">Jul</td>
+                    <td class="mes-vacio">Ago</td>
+                    <td class="mes-vacio">Sep</td>
+                    <td class="mes-vacio">Oct</td>
+                    <td class="mes-vacio">Nov</td>
+                    <td class="mes-vacio">Dic</td>
+                </tr>
+
+                <!-- Año 2028 -->
+                <tr>
+                    <td><strong>2028</strong></td>
+                    <td class="mes-vacio">Ene</td>
+                    <td class="mes-vacio">Feb</td>
+                    <td class="mes-vacio">Mar</td>
+                    <td class="mes-vacio">Abr</td>
+                    <td class="mes-vacio">May</td>
+                    <td class="mes-vacio">Jun</td>
+                    <td class="mes-vacio">Jul</td>
+                    <td class="mes-vacio">Ago</td>
+                    <td class="mes-vacio">Sep</td>
+                    <td class="mes-vacio">Oct</td>
+                    <td class="mes-vacio">Nov</td>
+                    <td class="mes-vacio">Dic</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+	
+
+    <!-- =========================================================
+         LA ESTACIÓN
+    ========================================================== -->
+
+    <section id="estacion">
+
+        <h2>
+            La estación meteorológica
+        </h2>
+
+
+        <p class="texto-estacion">
+
+            MeteoTetuán es un observatorio meteorológico situado
+            en el distrito de Tetuán, Madrid. La estación
+            es un modelo <b>Davis Vantage Pro2 Plus autoaspirada</b>, con <b>anemómetro ultrasónico</b>, que registra
+            temperatura, humedad, viento, precipitación, radiación solar
+            e índice ultravioleta. Además, el observatorio cuenta con un <b>sensor Airlink</b> instalado, encargado de medir la calidad del aire. Todos los sensores se conectan al datalogger <strong>WeatherLink Live</strong>, que funciona como "hub" de datos y almacena la información de los sensores en <strong>WeatherLink.com (versión PRO)</strong> en intervalos de 15 minutos. La estación se complementa con una <b>webcam, modelo Foscam,</b> enfocada hacia el sur, un <strong>sensor de rayos Ecowitt</strong> encargado de la detección de tormentas, un <b>pluviómetro manual CoCoRaHS</b>, utilizado para cotejar
+            las cantidades de precipitación registradas por la estación
+            automática. El WeatherLink Live se encuentra conectado al software <b>Cumulus MX</b> mediante <b> API local</b>. <br><br><font size="1">Haz click en las fotografías para ampliarlas</font> 
+
+        </p>
+
+
+        <div class="galeria">
+
+
+            <a
+                href="images/iss1.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/iss1.jpg"
+                    alt="ISS Davis Vantage Pro 2 6163"
+                >
+
+            </a>
+
+
+            <a
+                href="images/iss3.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/iss3.jpg"
+                    alt="ISS Davis 6163"
+                >
+
+            </a>
+
+			  <a
+                href="images/iss4.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/iss4.jpg"
+                    alt="Anemómetro sónico"
+                >
+
+            </a>
+			
+            <a
+                href="images/airlink.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/airlink.jpg"
+                    alt="Sensor de calidad del aire AirLink"
+                >
+
+            </a>
+            
+            
+
+            <a
+                href="images/weatherlinklive.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/weatherlinklive.jpg"
+                    alt="Hub y logger de datos WeatherLink Live"
+                >
+
+            </a>
+
+			
+ 
+   <a
+                href="images/weatherlinkcloud.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/weatherlinkcloud.jpg"
+                    alt="Pantalla de WeatherLink Cloud"
+                >
+			</a>
+
+			      <a
+                href="images/capturacumulus.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/capturacumulus.jpg"
+                    alt="Pantalla de CumulusMX"
+                >
+
+            </a>
+						
+           
+            <a
+                href="images/webcam.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/webcam.jpg"
+                    alt="Webcam modelo Foscam y sensor de rayos Ecowitt"
+                >
+
+            </a>
+                  
+            <a
+                href="images/cocorash.jpg"
+                target="_blank"
+            >
+
+                <img
+                    src="images/cocorash.jpg"
+                    alt="Pluvi&oacute;metro manual CoCoRaSh"
+                >
+
+                                
+			</a>					
+
+											
+
+        </div>
+
+    </section>
+
+    <!-- =========================================================
+         MAPA DE SITUACIÓN
+    ========================================================== -->
+
+
+        <div class=""><center>
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d19328.328614097125!2d-3.7092948629939526!3d40.46161726258014!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd422906e34771eb%3A0x9887e1ccf09cb673!2zVGV0dcOhbiwgTWFkcmlk!5e1!3m2!1ses!2ses!4v1794119039275!5m2!1ses!2ses" width="800" height="250" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>			
+			</center>
+</div>
+
+    </section>
+
+	 
+
+    <!-- =========================================================
+         REDES METEOROLÓGICAS
+    ========================================================== -->
+
+    <section id="redes">
+
+        <h2>
+            MeteoTetuán en las principales redes meteorológicas
+        </h2>
+
+
+        <p class="texto-redes">
+
+            Acceso directo a datos y gráficos completos de MeteoTetuán
+        </p>
+
+
+        <!--
+            ACCESO A PLATAFORMAS.
+        -->
+
+        <div class="redes-meteo">
+
+            <a href="https://alba.meteoclimatic.com/station/M1756/madrid" target="_blank">
+                <img src="images/mtc.jpg" alt="Meteoclimatic">
+                <span>Meteoclimatic</span>
+            </a>
+
+            <a href="https://www.climameteoinfo.com/webest/id.MAD_232106844758.html" target="_blank">
+                <img src="images/cmi.png" alt="Climameteoinfo">
+                <span>Climameteoinfo</span>
+            </a>
+
+            <a href="https://www.wunderground.com/dashboard/pws/IMADRI625" target="_blank">
+                <img src="images/wundergroundlogo.jpg" alt="Weather Underground">
+                <span>Weather Underground</span>
+            </a>
+
+            <a href="https://app.weathercloud.net/d3392539594#current" target="_blank">
+                <img src="images/wc.png" alt="WeatherCloud">
+                <span>WeatherCloud</span>
+            </a>
+
+            <a href="https://www.awekas.at/es/instrument.php?id=29195" target="_blank">
+                <img src="images/logoawekas.png" alt="AWEKAS">
+                <span>AWEKAS</span>
+            </a>
+
+            <a href="https://www.pwsweather.com/station/pws/METEOTETUAN" target="_blank">
+                <img src="images/pwsweatherlogo.png" alt="PWS Weather">
+                <span>PWS Weather</span>
+            </a>
+
+            <a href="https://www.findu.com/cgi-bin/wxpage.cgi?call=GW3643&units=metric" target="_blank">
+                <img src="images/logocwop.jpg" alt="Findu">
+                <span>Findu</span>
+            </a>
+
+            <a href="https://www.meteonetwork.eu/en/weather-station/es0044-madrid-tetuan-meteorological-station" target="_blank">
+                <img src="images/mtw.png" alt="MeteoNetwork">
+                <span>MeteoNetwork</span>
+            </a>
+
+            <a href="https://www.infoclimat.fr/observations-meteo/temps-reel/madrid-tetuan/STATIC0304.html" target="_blank">
+                <img src="images/infoclimatlogo.jpeg" alt="Infoclimat">
+                <span>Infoclimat</span>
+            </a>
+
+			 <a href="https://wow.meteo.be/?id=01a246f5-8996-730a-8eaf-4a31dcfbce7d&lang=en&zoomLevel=13&lat=40.460493&long=-3.705653" target="_blank">
+                <img src="images/wowbelogo.jpg" alt="Wow-Be">
+                <span>Wow-Be</span>
+            </a>
+            <a href="https://www.weatherlink.com/embeddablePage/show/8e0845b383ba42cd86f8f6318d16db8d/wide" target="_blank">
+                <img src="images/davislogowl.jpg" alt="WeatherLink">
+                <span>WeatherLink</span>
+            </a>
+
+            <a href="https://www.windy.com/station/pws-2f04caa9f?39.518,-3.706,8,i:pressure,p:cams" target="_blank">
+                <img src="images/logowindy.jpeg" alt="Windy">
+                <span>Windy</span>
+            </a>
+
+            <a href="https://seguimeteo.com/mapa/3days.html?station=Madrid%20Tetu%C3%A1n" target="_blank">
+                <img src="images/smlogo.jpeg" alt="Seguimeteo">
+                <span>Seguimeteo</span>
+            </a>
+
+            <a href="https://aprs.fi/weather/a/GW3643?range=day" target="_blank">
+                <img src="images/logoaprs.png" alt="CWOP-APRS">
+                <span>CWOP-APRS</span>
+            </a>
+
+			            <a href="https://weather.gladstonefamily.net/cgi-bin/wxqchart.pl?site=G3643" target="_blank">
+                <img src="images/glandstonelogo.png" alt="Glandstone">
+                <span>Glandstone - Quality Reporter</span> 
+            </a>
+						            <a href="https://viewer.synopticdata.com/map/data/now/air-temperature/G3643/plots/temperature#map=12.15/40.46416/-3.69372&stationdensity=0" target="_blank">
+                <img src="images/synopticlogo.png" alt="Ecowitt">
+                <span>Synoptic Data Viewer</span>
+            </a>			
+
+						            <a href="https://www.ecowitt.net/home/share?authorize=M1GRDT&device_id=NGc4S0Vsdi9nVThRaWNlSXlGZTZ1QT09" target="_blank">
+                <img src="images/ecowittlogoredes.png" alt="Ecowitt">
+                <span>Ecowitt - Red</span>
+            </a>
+
+									            <a href="https://snowy.es/stations/IMADRI625" target="_blank">
+                <img src="images/snowylogo.jpg" alt="Red Snowy">
+                <span>Red Snowy</span>
+            </a>	
+									            <a href="https://ibericawx.net" target="_blank">
+                <img src="images/redpeninsulalogo.png" alt="Red de tiempo Península Ibérica">
+                <span>Red de tiempo Península Ibérica</span>
+            </a>
+									            <a href="https://www.windguru.cz/station/16691" target="_blank">
+                <img src="images/windgurulogo.png" alt="Windgurú">
+                <span>Windgurú</span>
+            </a>
+ </a>
+					            <a href="https://datosmeteo.com/estaciones/meteotetuan-madrid-tetuan-colaboradoras-x8ar/" target="_blank">
+                <img src="images/datosmeteologo.png" alt="Seguimeteo">
+                <span>DatosMeteo</span>
+            </a>	
+			
+			
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         ENLACES ÚTILES
+    ========================================================== -->
+
+    <section id="enlaces">
+
+        <h2>
+            Enlaces y análisis climático de MeteoTetuán
+        </h2>
+
+
+        <div class="enlaces">
+
+
+            <!-- OBSERVACIÓN -->
+
+            <div class="grupo">
+
+                <h3>
+                    Observación
+                </h3>
+
+                <ul>
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/observacion"
+                            target="_blank"
+                        >
+                            Observación AEMET
+                        </a>
+
+                    </li>
+
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/observacion/radar"
+                            target="_blank"
+                        >
+                            Radar España
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.meteociel.fr/cartes_obs/radar/lastradar_sp_no.gif"
+                            target="_blank"
+                        >
+                            Radar Madrid
+                        </a>
+
+                    </li>
+
+					 <li>
+
+                        <a
+                            href="https://www.meteociel.fr/observations-meteo/radar2.php?region=sp&mode=1"
+                            target="_blank"
+                        >
+                            Radar Nacional - lluvia/nieve
+                        </a>
+
+                    </li>				
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/observacion/satelite"
+                            target="_blank"
+                        >
+                            Satélite
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a
+                            href="https://view.eumetsat.int/productviewer?v=default"
+                            target="_blank"
+                        >
+                            Satélite EUMETSAT - Eumetview
+                        </a>
+
+                    </li>					
+
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/observacion/rayos"
+                            target="_blank"
+                        >
+                            Rayos
+                        </a>
+
+                    </li>
+   <li>
+
+                        <a
+                            href="https://datosmeteo.com/?base=carto-dark&v3d=40.7335,-3.3488,607,0,57.3"
+                            target="_blank"
+                        >
+                            Situación actual Madrid (3D)
+                        </a>
+
+                    </li>
+                    					
+                    
+                    <li>
+
+                        <a
+                            href="https://www.climameteoinfo.com/maps/mapa.html"
+                            target="_blank"
+                        >
+                            Mapa de estaciones CMI
+                        </a>
+
+                    </li>
+
+					    <li>
+
+                        <a
+                            href="https://www.weatherlink.com/map"
+                            target="_blank"
+                        >
+                            Mapa de estaciones WeatherLink
+                        </a>
+
+                    </li>     
+
+										    <li>
+
+                        <a
+                            href="https://www.wunderground.com/wundermap?weather-stations=temperature-wind"
+                            target="_blank"
+                        >
+                            Wundermap
+                        </a>
+
+                    </li>  
+										    <li>
+
+                        <a
+                            href="https://www.meteoclimatic.net/mapinfo/ESMAD"
+                            target="_blank"
+                        >
+                            Mapa de estaciones Meteoclimatic Madrid
+                        </a>
+
+                    </li>
+
+					
+					  <li>
+
+                        <a
+                            href="https://snowy.es/map"
+                            target="_blank"
+                        >
+                            Mapa de estaciones Snowy
+                        </a>
+
+                    </li> 
+ <li>
+
+                        <a
+                            href="https://ibericawx.net/"
+                            target="_blank"
+                        >
+                            Mapa de estaciones Red de tiempo Península Ibérica
+                        </a>
+
+                    </li> 	
+ <li>
+
+                        <a
+                            href="https://www.awekas.at/map/es/?lon=-3.3769719&lat=40.746735&zoom=8&map=temp&nowMinMax=now"
+                            target="_blank"
+                        >
+                            Mapa de estaciones Awekas
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://app.weathercloud.net/map"
+                            target="_blank"
+                        >
+                            Mapa de estaciones Weathercloud
+                        </a>
+
+                    </li> 
+
+					 <li>
+
+                        <a
+                            href="https://www.pwsweather.com/station/map/pws/meteotetuan?ob=temps"
+                            target="_blank"
+                        >
+                            Mapa de estaciones PWS Weather MeteoTetuán
+                        </a>
+
+                    </li> 						
+					  <li>
+
+                        <a
+                            href="https://tempsreel.infoclimat.net/temperature/europe_now.png"
+                            target="_blank"
+                        >
+                            Europa
+                        </a>
+
+                    </li> 
+
+					  <li>
+
+                        <a
+                            href="https://sinobas.aemet.es/"
+                            target="_blank"
+                        >
+                            AEMET-SINOBAS
+                        </a>
+
+                    </li> 
+	  <li>
+
+                        <a
+                            href="https://www.die.net/earth/"
+                            target="_blank"
+                        >
+                            Sunlight Mapa
+                        </a>
+
+                    </li>  
+	  <li>
+
+                        <a
+                            href="https://sunsetwx.com/view/?id=6"
+                            target="_blank"
+                        >
+                            Puestas de sol: candilazos
+                        </a>
+
+                    </li> 
+
+					  <li>
+
+                        <a
+                            href="http://panel.seguimeteo.com/"
+                            target="_blank"
+                        >
+                            Panel de tiempo actual de Seguimeteo
+                        </a>
+
+                    </li>
+  <li>
+
+                        <a
+                            href="https://saihtajo.chtajo.es/index.php?url=/tr/mapas/ambito:PL/mapa:H5#nav"
+                            target="_blank"
+                        >
+                            SAIH Tajo
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.skylinewebcams.com/es/webcam/espana/comunidad-de-madrid.html"
+                            target="_blank"
+                        >
+                            Webcams de Madrid
+                        </a>
+
+                    </li>  
+
+					 <li>
+
+                        <a
+                            href="https://www.comunidad.madrid/salud/polen"
+                            target="_blank"
+                        >
+                            Niveles de polen Madrid - C. de Madrid
+                        </a>
+
+                    </li>  		
+	 <li>
+
+                        <a
+                            href="https://snowy.es/pollen/madrid-espana"
+                            target="_blank"
+                        >
+                            Niveles de polen Madrid - Snowy
+                        </a>
+
+                    </li>  					
+					
+                </ul>
+
+            </div>
+
+
+            <!-- PREDICCIÓN -->
+
+            <div class="grupo">
+
+                <h3>
+                    Predicción
+                </h3>
+
+                <ul>
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/prediccion/municipios/madrid-id28079"
+                            target="_blank"
+                        >
+                            Previsión de Madrid
+                        </a>
+
+                    </li>
+
+					  <li>
+
+                        <a
+                            href="https://datosmeteo.com/imagenes/mapa-del-dia/"
+                            target="_blank"
+                        >
+                            Mapa de previsión C. de Madrid
+                        </a>
+
+                    </li>
+
+
+                    <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/prediccion/avisos"
+                            target="_blank"
+                        >
+                            Avisos meteorológicos AEMET
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://datosmeteo.com/?base=carto-dark&overlay=avisos-aemet"
+                            target="_blank"
+                        >
+                            Avisos meteorológicos AEMET (Mapa DatosMeteo)
+                        </a>					
+
+					<li>
+
+                        <a
+                            href="https://www.wetterpate.de"
+                            target="_blank"
+                        >
+                            Mapa de isobaras
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a
+                            href="https://www.windy.com/"
+                            target="_blank"
+                        >
+                            Windy
+                        </a>
+
+                    </li>
+  <li>
+
+                        <a
+                            href="https://www.ventusky.com"
+                            target="_blank"
+                        >
+                            Ventusky
+                        </a>
+
+                    </li>
+                    					
+                    
+ <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/prediccion/incendios"
+                            target="_blank"
+                        >Riesgo de incendios
+                        </a>
+
+                    </li>                    
+
+                    <li>
+
+						
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/prediccion/radiacionuv"
+                            target="_blank"
+                        >
+                            Previsión índice UV
+                        </a>
+
+                    </li>
+
+					  <li>
+
+						
+
+                        <a
+                            href="https://apalmet.es/calima/modeloskyron"
+                            target="_blank"
+                        >
+                            Previsión de calima
+                        </a>
+
+                    </li>
+
+										  <li>
+
+						
+
+                        <a
+                            href="https://www.accuweather.com/es/es/madrid/308526/weather-forecast/308526?type=locality"
+                            target="_blank"
+                        >
+                            Previsión Accuweather
+                        </a>
+
+                    </li>
+  <li>
+
+						
+
+                        <a
+                            href="https://www.woespana.es/cgi-bin/expertcharts?LANG=es&CONT=euro&MODELL=gfs&VAR=prec"
+                            target="_blank"
+                        >
+                            Previsión WeatherOnLine
+                        </a>
+
+                    </li>						
+							  <li>
+
+						
+
+                        <a
+                            href="https://freemeteo.es/eltiempo/madrid/prevision-diaria/hoy/?gid=3117735&language=spanish&country=spain"
+                            target="_blank"
+                        >
+                            Previsión Freemeteo
+                        </a>
+
+                    </li>
+							  <li>
+
+						
+
+                        <a
+                            href="https://www.tiempo.com/modelos/"
+                            target="_blank"
+                        >
+                            Modelos: Meteored
+                        </a>
+
+                    </li>	
+
+												  <li>
+
+						
+
+                        <a
+                            href="https://www.meteociel.fr/"
+                            target="_blank"
+                        >
+                            Modelos: Meteociel
+                        </a>
+
+                    </li>
+						  <li>
+
+						
+
+                        <a
+                            href="https://www.polarwx.com/models/"
+                            target="_blank"
+                        >
+                            Modelos: PolarWx
+                        </a>
+
+                    </li>						
+							  <li>
+
+						
+
+                        <a
+                            href="https://wetterzentrale.de/"
+                            target="_blank"
+                        >
+                            Modelos: Wetterzentrale
+                        </a>
+
+                    </li>
+	  <li>
+
+						
+
+                        <a
+                            href="https://snowy.es/modelos-meteorologicos?modelo=ecmwf_ifs025&variable=temperature&region=espana&hora=2026-10-24T03%3A00Z"
+                            target="_blank"
+                        >
+                            Modelos: Snowy
+                        </a>
+
+                    </li>		
+ <li>
+
+						
+
+                        <a
+                            href="https://www.meteopt.com/"
+                            target="_blank"
+                        >
+                           Modelos: MeteoPT
+                        </a>
+
+                    </li>	
+ <li>
+
+						
+
+                        <a
+                            href="https://www.tropicaltidbits.com/analysis/models/?model=gfs&region=eu"
+                            target="_blank"
+                        >
+                           Tropical Tidbits
+                        </a>
+
+                    </li>
+ <li>
+
+						
+
+                        <a
+                            href="https://earth.nullschool.net/"
+                            target="_blank"
+                        >
+                           Earth
+                        </a>
+
+                    </li>						
+					
+<li>
+
+						
+
+                        <a
+                            href="https://meteologix.com/es/model-charts/euro/temperature.html"
+                            target="_blank"
+                        >
+                           Modelos: Meteologix
+                        </a>
+
+                    </li>						
+					
+							  <li>
+
+						
+
+                        <a
+                            href="https://www.estofex.org/"
+                            target="_blank"
+                        >
+                            ESTOFEX
+                        </a>
+
+                    </li>
+							  <li>
+
+						
+
+                        <a
+                            href="https://es.snow-forecast.com/maps/dynamic/ib"
+                            target="_blank"
+                        >
+                           Previsión de nevadas
+                        </a>
+
+                    </li>	
+  <li>
+
+						
+
+                        <a
+                            href="https://www.windguru.cz/1360086"
+                            target="_blank"
+                        >
+                           Previsión Madrid-Tetuán Windgurú
+                        </a>
+
+                    </li>	
+ <li>
+
+                        <a
+                            href="https://modeles16.meteociel.fr/modeles/gensp/runs/2026111400/graphe9_10000___-3.70256_40.4165_Madrid.gif"
+                            target="_blank"
+                        >
+                            Diagrama GFS Madrid
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.pwsweather.com/station/forecast/pws/meteotetuan/"
+                            target="_blank"
+                        >
+                            Previsión MeteoTetuán PWS Weather
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.yr.no/en/forecast/graph/2-3117735/Spain/Madrid/Madrid/Madrid"
+                            target="_blank"
+                        >
+                            Previsión YR - Madrid
+                        </a>
+
+                    </li>	
+ <li>
+
+                        <a
+                            href="https://forest-fire.emergency.copernicus.eu/apps/effis.longterm.forecasts/"
+                            target="_blank"
+                        >
+                           Anomalías de temperatura y lluvia- Copernicus
+                        </a>
+
+                    </li>	
+ <li>
+
+                        <a
+                            href="https://harmoniearome.es/"
+                            target="_blank"
+                        >
+                           Previsión HARMONIE/AROME
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.aemet.es/es/eltiempo/prediccion/montana?w=&p=mad2"
+                            target="_blank"
+                        >
+                           Previsión Montaña (Guadarrama/Somosierra)
+                        </a>
+
+                    </li>	
+
+					 <li>
+
+                        <a
+                            href="https://datosmeteo.com/cambio-climatico/"
+                            target="_blank"
+                        >
+                           Cambio climático en España
+                        </a>
+
+                    </li>									
+										
+                </ul>
+
+            </div>
+
+
+            <!-- OTROS -->
+
+            <div class="grupo">
+
+                <h3>
+                    Análisis climático de MeteoTetuán
+                </h3>
+
+                <ul>
+ <li>
+
+                        <a
+                            href="estadisticas.html"
+                            target="_blank"
+                        >Estadísticas y archivos NOAA mensual y anual
+                        </a>
+
+                    </li>					
+										
+ <li>
+
+                        <a
+                            href="https://app.weathercloud.net/d3392539594#profile"
+                            target="_blank"
+                        >Dashboard MeteoTetuán WeatherCloud
+                        </a>
+
+                    </li>					
+					
+					 <li>
+
+                        <a
+                            href="https://www.infoclimat.fr/climatologie/annee/2024/madrid-tetuan/valeurs/STATIC0304.html"
+                            target="_blank"
+                        >Climatología anual 2024 Madrid-Tetuán
+                        </a>
+
+                    </li>
+ <li>
+
+                        <a
+                            href="https://www.infoclimat.fr/climatologie/annee/2025/madrid-tetuan/valeurs/STATIC0304.html"
+                            target="_blank"
+                        >Climatología anual 2025 Madrid-Tetuán
+                        </a>
+
+                    </li>					
+                    <li>
+
+                        <a
+                            href="https://www.infoclimat.fr/climatologie/annee/2026/madrid-tetuan/valeurs/STATIC0304.html"
+                            target="_blank"
+                        >Climatología anual 2026 Madrid-Tetuán
+                        </a>
+
+                    </li>
+
+
+                    <li>
+
+                        <a
+                            href="https://www.meteonetwork.eu/en/weather-station/es0044-madrid-tetuan-meteorological-station/reports"
+                            target="_blank"
+                        >
+                            Extremos mensuales, anuales y absolutos
+                        </a>
+
+                    </li>
+
+					                                                         <li>
+
+                        <a
+                            href="https://www.meteonetwork.eu/en/weather-station/es0044-madrid-tetuan-meteorological-station/archive"
+                            target="_blank"
+                        >
+                            Archivo mensual y gráficos en MeteoNetwork
+                        </a>
+
+                    </li>                    
+                           
+
+                    <li>
+
+                        <a
+                            href="https://www.awekas.at/es/archiv.php4?id=29195"
+                            target="_blank"
+                        >
+                            Archivo gráfico en Awekas
+                        </a>
+
+                    </li>
+
+					 <li>
+
+                        <a
+                            href="https://www.ecowitt.net/home/share?authorize=M1GRDT"
+                            target="_blank"
+                        >
+                            Sensor de rayos - histórico y actuales
+                        </a>
+
+                    </li>
+                                        
+
+                    <li>
+
+                        <a
+                            href="https://www.findu.com/cgi-bin/wx.cgi?call=GW3643&units=metric"
+                            target="_blank"
+                        >
+                            Últimos datos
+                        </a>
+
+                    </li> 
+                              
+
+                    <li>
+
+                        <a
+                            href="archivo/precipitaciontetuan.pdf"
+                            target="_blank"
+                        >
+                            Archivo de precipitaciones
+                        </a>
+
+                    </li>                    
+                                                         <li>
+
+                        <a
+                            href="https://weather.gladstonefamily.net/cgi-bin/wxqchart.pl?site=G3643"
+                            target="_blank"
+                        >
+                            Gráficos históricos Madrid-Tetuán (Weather Quality Reporter - Glandstone)
+                        </a>
+
+                    </li> 
+					                                                         <li>
+
+                        <a
+                            href="https://app.weathercloud.net/d3392539594#evolution"
+                            target="_blank"
+                        >
+                            Gráficos de evolución Madrid-Tetuán
+                        </a>
+
+                     
+ </li> 
+					                                                         <li>
+
+                        <a
+                            href="https://www.meteoclimatic.net/addons/fitxa_grafics.php?st=ESMAD2800000028039B&var=htemp.ltemp.rain&tip=llb&eix=112&perso=gran"
+                            target="_blank"
+                        >
+                            Evolución mensual de Madrid-Tetuán (gráfico)
+                        </a>
+
+                    </li> 
+   <li>
+
+                        <a
+                            href="https://www.meteoclimatic.net/addons/fitxa_grafics.php?st=ESMAD2800000028039B&var=htemp.ltemp.rain&tip=lll&eix=111&mes1=202601&mes2=202612&esc=auto/auto//auto/auto//&color=%23FF0000.%230000FF.%230066FF&perso=gran&fons=%23auto"
+                            target="_blank"
+                        >
+                            Evolución anual de Madrid-Tetuán (gráfico)
+                        </a>
+
+                    </li> 					
+
+					 <li> 
+					                                                         
+
+                        <a
+                            href="https://www.ecowitt.net/home/share?authorize=TKE45W&device_id=NGc4S0Vsdi9nVThRaWNlSXlGZTZ1QT09"
+                            target="_blank"
+                        >
+                            Presión atmosférica relativa y absoluta Madrid-Tetuán
+                        </a>
+
+                    </li> 
+	 <li> 
+					                                                         
+
+                        <a
+                            href="https://www.awekas.at/es/qualcheck.php4?id=29195"
+                            target="_blank"
+                        >
+                            Control de calidad Madrid-Tetuán (Awekas)
+                        </a>
+
+                    </li> 
+ <li> 
+					                                                         
+
+                        <a
+                            href="https://www.climameteoinfo.com/calidad/?id=MAD_232106844758"
+                            target="_blank"
+                        >
+                            Control de calidad Madrid-Tetuán (Climameteoinfo)
+                        </a>
+
+                    </li> 								
+										
+
+                </ul>
+
+            </div>
+            
+            
+
+
+
+        </div>
+
+    </section>
+
+                <div class="facebook-bloque">
+
+        <h2>Sígue a MeteoTetuán en Facebook</h2>
+
+<div class="fb-page"
+data-href="https://www.facebook.com/profile.php?id=61550341978997"
+data-width="780"
+data-hide-cover="false"
+data-show-facepile="false"></div>					
+
+
+
+ </div>
+<br><center>
+   <h2>Datos astronómicos: Madrid</h2>
+	<iframe src="https://www.meteoblue.com/es/tiempo/widget/seeing/madrid_espa%c3%b1a_3117735?geoloc=fixed&noground=1&user_key=e36b7e90a0d36f13&embed_key=24f623b12e6ff1ac&sig=c279648cdbb33fe12c3b9592b2834c570be46d721f9b81dc9d87751a569bb6e7" frameborder="0" scrolling="YES" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 520px;height: 736px;border: 0;overflow: hidden;"></iframe><div><!-- DO NOT REMOVE THIS LINK --><a href="https://www.meteoblue.com/es/tiempo/semana/index" target="_blank" rel="noopener">meteoblue</a></div>					
+<br></center>
+   
+    <hr>
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer>
+
+       <p>&#169; 2023-2026 <strong>MeteoTetuán</strong> - Estación meteorológica de Madrid-Tetuán <br> 40º 27' N / 3º 42' W / 695 m</p>
+    <p>Observador: <strong>Jorge Pizarro Rivas</strong> (meteotetuan@gmail.com)<br><br> PROYECTO DEDICADO A LA MEMORIA DE EMILIO RIVAS MARTÍN. DEP.</p>
+
+<p>
+<div style="text-align: center; margin-top: 15px;">
+  <center>
+    <img src="images/cc.jpg" width="100" />
+  
+  <p style="margin: 0; font-size: 0.9em;">
+    Los contenidos y datos de este sitio están bajo una licencia 
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" target="_blank" rel="noopener noreferrer">
+      Creative Commons Atribución-NoComercial 4.0 Internacional
+    </a>.
+  </p>
+</div>
+	
+		
+	</center><br>
+
+        <a href="https://www.weatherlink.com/embeddablePage/show/69089c037c094f15a466feb66f9ccf92/fullscreen" target="_blank">
+           Boletin WL.com
+        </a>
+        
+        |
+
+        <a href="https://www.weatherlink.com/embeddablePage/show/69089c037c094f15a466feb66f9ccf92/summary" target="_blank">
+            Sumario WL.com
+        </a>
+
+		  |
+
+        <a href="https://www.weatherlink.com/embeddablePage/show/69089c037c094f15a466feb66f9ccf92/airLink" target="_blank">
+           Sensor AirLink WL.com
+        </a>
+		
+	</footer>
+
+<center>
+	<font size="1" color="blue">Ver. 22 de diciembre de 2026 - Apartado estadísticas y NOAA mensuales y anuales generados ya por CumulusMX.</font><br>
+		<BR>
+		<font size="1" color="grey">Web actualizada automáticamente cada 5 minutos, vía Weatherlink.com (mediante la API V2) y CumulusMX para Mac.
+<br><br>
+<font color="black" size="3">Sigue a MeteoTetu&aacute;n en las redes sociales:</font><br><br>
+	<a href="https://x.com/meteo_tetuan" target="_blank"><img src="images/twitterlogo.png" width="80"></a><br>
+	<a href="https://www.facebook.com/profile.php?id=61550341978997" target="_blank"><img src="images/facebooklogo.png" width="80"></a><br>
+	<a href="https://www.instagram.com/meteotetuan/" target="_blank"><img src="images/instagramlogo.jpg" width="80"></a><br>
+<a href="https://eltiempoentetuan.blogspot.com" target="_blank"><img src="images/bloggerlogo.png" width="80"></a><br>
+				
+		<br><br>
+			Instrumentaci&oacute;n:<br>
+			<a href="https://www.davisinstruments.com/" target="_blank"><img src="images/davislogo.jpg" width="200"></a><br>
+				<a href="https://www.weatherlink.com/" target="_blank"><img src="images/weatherlinklogo.jpg" width="200"></a><br>
+		<a href="https://www.ecowitt.net" target="_blank"><img src="images/logoecowitt.jpg" width="200"></a><br>
+<a href="https://foscam.es/" target="_blank"><img src="images/foscamlogo.jpg" width="200"></a><br>
+<a href="https://cumuluswiki.org/a/Software" target="_blank"><img src="images/cumulusmxlogo.png" width="220"></a><br>
+			<a href="https://www.cocorahs.org" target="_blank"><img src="images/cocorashlogo.jpg" width="200"></a><br>
+			<br>
+					
+					<img src="images/logoweb.jpg" width="400">
+					<br><br>
+
+			<!--
+   Widget Meteoclimatic
+   https://www.meteoclimatic.com/
+-->
+<script async src="https://alba.meteoclimatic.com/default/widget_loader.js?stationcode=M1756&layout=full"></script><br>			
+			<a href="https://www.climameteoinfo.com/webest/id.MAD_232106844758.html" target="_blank"><img src="https://www.climameteoinfo.com/past/id.MAD_232106844758.png" width="300"></a><br>
+<a href="https://app.weathercloud.net/d3392539594#current" target="_blank"><img src="https://app.weathercloud.net/device/sticker/3392539594" width="300"></a>	<br>
+<iframe src="https://widget.awekas.at/widget4.php?id=29195&lng=es&uni=c&wuni=km&rad=0&bg=#178bcf1a&co=#000000ff&bo=#b9b9b9ff" width="300" height="250" scrolling="no" marginheight="0" marginwidth="0" frameborder="0" name="AWEKAS Wetterwidget"></iframe><br>
+<a href="http://my.meteonetwork.it/station/es0044" target="_blank"><img style="border:none;" src="http://my.meteonetwork.it/station/es0044/sticker-oriz1" /></a><br>
+<iframe src="https://www.weatherlink.com/embeddablePage/show/8e0845b383ba42cd86f8f6318d16db8d/signature" width="760" height="210" scrolling="no" frameborder="0"></iframe><br>
+<a href="https://www.wunderground.com/dashboard/pws/IMADRI625" target="_blank"><img src="images/wwbanner.png" width="200"></a>
+			<br>	<br>	<!-- Widget de Snowy Weather -->
+<div
+  data-snowy-station="IMADRI625"
+  data-snowy-theme="light"
+></div>
+<script src="https://snowy.es/widget.js"></script>    
+    </div>			
+			<br><center>
+			
+
+<a href="https://www.davisinstruments.com/pages/vantage-pro2" target="_blank"><img src="images/6163wl.jpg" width="400" target="_blank"></a>
+
+			<br><br>
+Estación meteorológica con sello de calidad destacada en las redes de Meteoclimatic, Climameteoinfo, Weather Underground y MetOffice:
+				 <br><br>
+<img src="images/calidadmeteoclimatic.png" width="2%">&nbsp;&nbsp;<img src="images/calidadwu.png" width="2%">&nbsp;&nbsp;<img src="images/calidadcmi.png" width=2%">&nbsp;&nbsp;<img src="images/calidadmetoffice.png" width=2%">
+				<br><br>
+				MeteoTetuán en el Wild Wedsnesday de Davis:<br>
+
+<a href="https://www.facebook.com/photo.php?fbid=1329354932525717&set=pb.100063536674337.-2207520000&type=3" target="_blank"><img src="images/wildweds.jpeg" width="340"></a>
+				<br><br>
+
+Web alojada en:
+			<img src="images/githublogo.png" width="150">
+			<br><br>
+</center>
+
+
+<!-- =============================================================
+     ACTUALIZACIÓN DE WEBCAM, RADAR Y SATÉLITE
+============================================================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        function actualizarImagen(id, url) {
+
+            var imagen = document.getElementById(id);
+
+            if (!imagen) {
+                return;
+            }
+
+            var separador =
+                url.indexOf("?") !== -1
+                ? "&"
+                : "?";
+
+            imagen.src =
+                url +
+                separador +
+                "t=" +
+                Date.now();
+
+        }
+
+
+        actualizarImagen(
+            "imagenWebcam",
+            "https://images-webcams.windy.com/06/1714715306/current/full/1714715306.jpg"
+        );
+
+
+        actualizarImagen(
+            "imagenRadar",
+            "https://www.meteociel.fr/cartes_obs/radar/lastradar_sp.gif"
+        );
+
+
+        actualizarImagen(
+            "imagenSatelite",
+            "https://modeles20.meteociel.fr/satellite/animsatvismtgsp.gif"
+        );
+
+    });
+ 
+</script>
+
+<script>
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.tipo === 'alturaDashboard' && e.data.altura) {
+      const iframe = document.getElementById('iframe-dashboard');
+      if (iframe) iframe.style.height = (e.data.altura + 15) + 'px';
+    }
+  });
+</script>
+</body> 
+</html> 
