@@ -39,9 +39,7 @@
     }
     .contenedor-fijo {
       width: 1050px;
-      height: 980px;
-      margin: 0 auto;
-      overflow: hidden;
+      margin: 0 auto 30px auto;
     }
   </style>
 </head>
@@ -49,20 +47,36 @@
 
   <div class="barra-superior">
     <h1 class="titulo-estacion">MeteoTetuán, estación en tiempo real</h1>
-    <a href="https://meteotetuan.github.io" class="btn-volver">← Volver a MeteoTetuán</a>
+    <a href="https://github.io" class="btn-volver">← Volver a MeteoTetuán</a>
   </div>
 
   <div class="contenedor-fijo">
     <iframe 
+      id="iframe-gauges"
       src="https://meteotetuan.w5.lt/gauges/web_server/gauges-ss-basic.htm" 
       width="1050" 
-      height="1200" 
+      height="1350" 
       frameborder="0" 
       scrolling="no" 
-      style="width: 1050px; height: 1200px; min-width: 1050px; max-width: 1050px; min-height: 1200px; max-height: 1200px; border: none; overflow: hidden; display: block;">
+      style="width: 1050px; min-width: 1050px; max-width: 1050px; border: none; overflow: hidden; display: block;">
     </iframe>
   </div>
 
+  <script>
+    const iframe = document.getElementById('iframe-gauges');
+    iframe.onload = function() {
+      try {
+        // Si están en el mismo dominio, ajusta la altura exacta automáticamente
+        const altoReal = iframe.contentWindow.document.documentElement.scrollHeight;
+        if (altoReal > 0) {
+          iframe.style.height = (altoReal + 20) + 'px';
+        }
+      } catch (e) {
+        // Si se abre desde otro dominio (ej. GitHub Pages), mantiene los 1350px de seguridad
+        iframe.style.height = '1350px';
+      }
+    };
+  </script>
+
 </body>
-</html>
-   
+</html>   
