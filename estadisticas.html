@@ -148,7 +148,6 @@
                         <option value="12">Diciembre</option>
                     </select>
                     <select id="select-anio-mes" class="select-noaa" aria-label="Seleccionar año del informe mensual"></select>
-                    <a id="link-txt-mensual" href="https://meteotetuan.w5.lt/cumulus/webfiles/Reports/" target="_blank" rel="noopener" class="tarjeta-tag">TXT</a>
                 </div>
             </div>
             <div class="pre-wrapper">
@@ -169,7 +168,6 @@
                 </h2>
                 <div class="tarjeta-controles">
                     <select id="select-anio" class="select-noaa" aria-label="Seleccionar año"></select>
-                    <a id="link-txt-anual" href="https://meteotetuan.w5.lt/cumulus/webfiles/Reports/" target="_blank" rel="noopener" class="tarjeta-tag">TXT</a>
                 </div>
             </div>
             <div class="pre-wrapper">
@@ -196,8 +194,6 @@
             const selectAnio = document.getElementById('select-anio');
             const preMensual = document.getElementById('contenido-noaa-mensual');
             const preAnual = document.getElementById('contenido-noaa-anual');
-            const linkMensual = document.getElementById('link-txt-mensual');
-            const linkAnual = document.getElementById('link-txt-anual');
 
             for (let y = anioActual; y >= anioInicio; y--) {
                 const opt1 = document.createElement('option');
@@ -215,8 +211,7 @@
             selectAnioMes.value = anioActual;
             selectAnio.value = anioActual;
 
-            async function cargarInforme(url, contenedor, enlace) {
-                enlace.href = url;
+            async function cargarInforme(url, contenedor) {
                 contenedor.textContent = 'Cargando informe...';
                 try {
                     const respuesta = await fetch(url + '?t=' + Date.now());
@@ -232,13 +227,13 @@
                 const mm = selectMes.value;
                 const yy = String(selectAnioMes.value).slice(-2);
                 const url = `${BASE_URL}NOAAMO${mm}${yy}.txt`;
-                cargarInforme(url, preMensual, linkMensual);
+                cargarInforme(url, preMensual);
             }
 
             function actualizarAnual() {
                 const yyyy = selectAnio.value;
                 const url = `${BASE_URL}NOAAYR${yyyy}.txt`;
-                cargarInforme(url, preAnual, linkAnual);
+                cargarInforme(url, preAnual);
             }
 
             selectMes.addEventListener('change', actualizarMensual);
