@@ -541,12 +541,12 @@
           document.getElementById('fila-airlink').style.display = 'none';
 
           const [tempA, humA, pressA, rainA, windA, solarA] = await Promise.all([
-            leerJson('alldailytempdata.json').catch(() => ({})),
-            leerJson('alldailyhumdata.json').catch(() => ({})),
-            leerJson('alldailypressdata.json').catch(() => ({})),
-            leerJson('alldailyraindata.json').catch(() => ({})),
-            leerJson('alldailywinddata.json').catch(() => ({})),
-            leerJson('alldailysolardata.json').catch(() => ({}))
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailytempdata.json').catch(() => ({})),
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailyhumdata.json').catch(() => ({})),
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailypressdata.json').catch(() => ({})),
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailyraindata.json').catch(() => ({})),
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailywinddata.json').catch(() => ({})),
+            leerJson('https://meteotetuan.w5.lt/cumulus/webfiles/alldailysolardata.json').catch(() => ({}))
           ]);
 
           renderizarGraficoNativo('chart-temp', [
