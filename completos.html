@@ -150,10 +150,69 @@
       border: 1px solid #e2e8f0;
     }
     .center-wrapper { text-align: center; }
+ 
+  /* Cabecera superior con título y botón de retorno */
+    .top-bar {
+      width: 900px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+      box-sizing: border-box;
+    }
+
+    .top-bar-info h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: -0.3px;
+    }
+
+    .top-bar-info p {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #4a69bd;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-volver:hover {
+      background-color: #3b559c;
+      transform: translateY(-1px);
+    }
+  
   </style>
 </head>
 <body>
-
+<div class="top-bar">
+    <div class="top-bar-info">
+      <h1>Valores Extremos e Hist&oacute;ricos</h1>
+      <p>Estaci&oacute;n Meteorol&oacute;gica MeteoTetu&aacute;n &middot; Madrid</p>
+    </div>
+    <a href="https://w5.lt" class="btn-volver">
+      &larr; Volver a MeteoTetu&aacute;n
+    </a>
+  </div>
+  
   <div class="dashboard-grid" id="contenedor-principal">
     <!-- Se rellena automáticamente desde websitedata.json -->
   </div>
