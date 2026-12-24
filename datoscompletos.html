@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Extremos, Hist&oacute;ricos y Gr&aacute;ficos - MeteoTetu&aacute;n</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f6f8;
+      margin: 0 auto;
+      padding: 15px;
+      color: #2d3748;
+      width: 900px;
+    }
+
+    .top-bar {
+      width: 900px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+      box-sizing: border-box;
+    }
+
+    .top-bar-info h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: -0.3px;
+    }
+
+    .top-bar-info p {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #4a69bd;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-volver:hover {
+      background-color: #3b559c;
+      transform: translateY(-1px);
+    }
+
+    .dashboard-grid {
+      width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .seccion-titulo {
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 14px 0 -4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .seccion-titulo::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #cbd5e0;
+    }
+
+    .fila-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .tarjeta {
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+      color: #ffffff;
+    }
+
+    .icono { font-size: 1.4rem; margin-bottom: 4px; opacity: 0.9; }
+
+    .tarjeta h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 600;
+    }
+
+    .valor { font-size: 1.75rem; font-weight: 700; margin: 0; line-height: 1.15; }
+    .unidad { font-size: 0.9rem; font-weight: 500; color: rgba(255, 255, 255, 0.85); margin-left: 2px; }
+
+    .extremo-par {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      margin-top: 2px;
+      gap: 6px;
+    }
+    .extremo-bloque {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+    .extremo-tag {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.78);
+      font-weight: 600;
+    }
+    .extremo-dato { font-size: 1.18rem; font-weight: 700; margin-top: 1px; }
+    .extremo-hora {
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.16);
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-top: 4px;
+      display: inline-block;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .temp { background-color: #4a69bd; }
+    .hum { background-color: #60a3bc; }
+    .viento { background-color: #3c6382; }
+    .dir { background-color: #6a89cc; }
+    .presion { background-color: #38ada9; }
+    .lluvia { background-color: #20b2aa; }
+    .uv { background-color: #d4af37; }
+    .solar { background-color: #fa983a; }
+    .chill { background-color: #70a1ff; }
+    .heat { background-color: #ff6b81; }
+    .dew { background-color: #10ac84; }
+    .et-card { background-color: #079992; }
+    .mes-card { background-color: #2c3e50; }
+    
+      .mes-selector-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: -4px;
+    }
+    .mes-select {
+      background: #edf2f7;
+      color: #2d3748;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seccion-graficos-wrapper {
+      margin-top: 22px;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .barra-superior-graficos {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 -4px 0;
+    }
+
+    .barra-superior-graficos .seccion-titulo { margin: 0 0 0 4px; }
+
+    .tabs-rango {
+      display: flex;
+      background-color: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #4a5568;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { color: #1a202c; }
+
+    .tab-btn.activo {
+      background-color: #4a69bd;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(74, 105, 189, 0.3);
+    }
+
+    .fila-graficos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .tarjeta-grafico {
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cabecera-grafico {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .titulo-grafico {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leyenda-mini {
+      display: flex;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #718096;
+    }
+
+    .badge-unidad {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 10px;
+      color: #fff;
+    }
+
+    .canvas-box {
+      position: relative;
+      height: 200px;
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .actualizado {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #4a5568;
+      font-weight: 600;
+      background: #edf2f7;
+      padding: 8px 22px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 20px auto 4px auto;
+      border: 1px solid #e2e8f0;
+    }
+    .center-wrapper { text-align: center; }
+  </style>
+</head>
+
+<body>
+
+  <div class="top-bar">
+    <div class="top-bar-info">
+      <h1>Valores Extremos, Hist&oacute;ricos y Gr&aacute;ficos</h1>
+      <p>Estaci&oacute;n Meteorol&oacute;gica MeteoTetu&aacute;n &middot; Madrid</p>
+    </div>
+    <a href="https://github.io" class="btn-volver">
+      &larr; Volver a MeteoTetu&aacute;n
+    </a>
+  </div>
+  
+  <div class="dashboard-grid" id="contenedor-principal"></div>
+
+  <div class="dashboard-grid seccion-graficos-wrapper">
+    <div class="barra-superior-graficos">
+      <div class="seccion-titulo" id="titulo-periodo">📈 Evoluci&oacute;n Meteorol&oacute;gica (24 Horas)</div>
+      <div class="tabs-rango">
+        <button class="tab-btn activo" onclick="cambiarRango('24h', this)">48 Horas</button>
+        <button class="tab-btn" onclick="cambiarRango('30d', this)">30 D&iacute;as</button>
+        <button class="tab-btn" onclick="cambiarRango('all', this)">Hist&oacute;rico</button>
+      </div>
+    </div>
+
+    <div class="fila-graficos">
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-temp">🌡️ Temperatura y Roc&iacute;o</span>
+          <div class="leyenda-mini" id="leg-temp">
+            <span style="color:#4a69bd;">● Temp</span>
+            <span style="color:#10ac84;">● Roc&iacute;o</span>
+          </div>
+          <span class="badge-unidad" style="background-color: #4a69bd;">&deg;C</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-temp"></canvas></div>
+      </div>
+
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-hum">💧 Humedad Relativa</span>
+          <div class="leyenda-mini" id="leg-hum"></div>
+          <span class="badge-unidad" style="background-color: #60a3bc;">%</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-hum"></canvas></div>
+      </div>
+    </div>
+
+    <div class="fila-graficos">
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-press">◉ Presi&oacute;n Atmosf&eacute;rica</span>
+          <div class="leyenda-mini" id="leg-press"></div>
+          <span class="badge-unidad" style="background-color: #38ada9;">hPa</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-press"></canvas></div>
+      </div>
+
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-rain">☔ Lluvia Acumulada</span>
+          <span class="badge-unidad" style="background-color: #20b2aa;">l/m&sup2;</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-rain"></canvas></div>
+      </div>
+    </div>
+
+    <div class="fila-graficos">
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-wind">💨 Viento y Rachas</span>
+          <div class="leyenda-mini" id="leg-wind">
+            <span style="color:#3c6382;">● Racha</span>
+            <span style="color:#70a1ff;">● Medio</span>
+          </div>
+          <span class="badge-unidad" style="background-color: #3c6382;">km/h</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-wind"></canvas></div>
+      </div>
+
+      <div class="tarjeta-grafico">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico" id="lbl-solar">☀️ Radiaci&oacute;n Solar</span>
+          <span class="badge-unidad" style="background-color: #fa983a;">W/m&sup2;</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-solar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="fila-graficos" id="fila-airlink">
+      <div class="tarjeta-grafico" style="grid-column: span 2;">
+        <div class="cabecera-grafico">
+          <span class="titulo-grafico">😷 Calidad del Aire — Part&iacute;culas PM2.5 y PM10 (AirLink)</span>
+          <div class="leyenda-mini">
+            <span style="color:#348aa7;">● PM2.5</span>
+            <span style="color:#22577a;">● PM10</span>
+          </div>
+          <span class="badge-unidad" style="background-color: #348aa7;">&micro;g/m&sup3;</span>
+        </div>
+        <div class="canvas-box"><canvas id="chart-air"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-wrapper">
+    <div class="actualizado">
+      Cumulus MX: <span id="sync-time-extremos">--/--/---- --:--</span> &middot; 
+      Inicio registros: <span id="began-date">--</span> &middot; 
+      Gr&aacute;ficos: <span id="sync-time-graficos">--:--</span>
+    </div>
+  </div>
+  
+  <script>
+    const JSON_URL = 'https://meteotetuan.w5.lt/cumulus/webfiles/websitedata.json';
+
+    function cleanTime(str) {
+      if (!str || str === '-' || str === '----' || str === '00:00') return '--';
+      let s = String(str).trim();
+      const m1 = s.match(/^at\s+(\d{1,2}:\d{2})\s+on\s+(.+)$/i);
+      if (m1) return `${m1[2]} (${m1[1]})`;
+      const m2 = s.match(/^on\s+(.+)$/i);
+      if (m2) return m2[1];
+      const m3 = s.match(/^to\s+(.+)$/i);
+      if (m3) return `Hasta ${m3[1]}`;
+      return s;
+    }
+
+    function cardPar(clase, icono, titulo, tag1, val1, sub1, tag2, val2, sub2) {
+      return `
+        <div class="tarjeta ${clase}">
+          <div class="icono">${icono}</div>
+          <h3>${titulo}</h3>
+          <div class="extremo-par">
+            <div class="extremo-bloque">
+              <span class="extremo-tag">${tag1}</span>
+              <span class="extremo-dato">${val1}</span>
+              <span class="extremo-hora">${cleanTime(sub1)}</span>
+            </div>
+            <div class="extremo-bloque">
+              <span class="extremo-tag">${tag2}</span>
+              <span class="extremo-dato">${val2}</span>
+              <span class="extremo-hora">${cleanTime(sub2)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cardSingle(clase, icono, titulo, val, sub) {
+      return `
+        <div class="tarjeta ${clase}">
+          <div class="icono">${icono}</div>
+          <h3>${titulo}</h3>
+          <p class="valor">${val}</p>
+          <div><span class="extremo-hora">${cleanTime(sub)}</span></div>
+        </div>
+      `;
+    }
+
+    function renderDashboard(d) {
+      let html = '';
+
+      html += `<div class="seccion-titulo">Extremos de Ayer (${d.yesterday || ''})</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🌡', 'Temperatura Ayer', 'Máx', `${d.tempYH}&deg;C`, d.TtempYH, 'Mín', `${d.tempYL}&deg;C`, d.TtempYL);
+      html += cardPar('hum', '💧', 'Humedad Ayer', 'Máx', `${d.humYH}%`, d.ThumYH, 'Mín', `${d.humYL}%`, d.ThumYL);
+      html += cardPar('viento', '💨', 'Viento Ayer', 'Racha', `${d.wgustYM} km/h`, d.TwgustYM, 'Recorrido', `${d.windrunY} km`, `Dom: ${d.domwinddirY}`);
+      html += cardPar('presion', '◉', 'Presión Ayer', 'Máx', `${d.pressYH}`, d.TpressYH, 'Mín', `${d.pressYL}`, d.TpressYL);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', 'Sensación / Windchill', 'Sens. Mín', `${d.feelslikeYL}&deg;C`, d.TfeelslikeYL, 'Chill Mín', `${d.wchillYL}&deg;C`, d.TwchillYL);
+      html += cardPar('heat', '🔥', 'Sens. Máx / Aparente', 'Sens. Máx', `${d.feelslikeYH}&deg;C`, d.TfeelslikeYH, 'Aparente', `${d.apptempYH}&deg;C`, d.TapptempYH);
+      html += cardPar('lluvia', '☔', 'Lluvia y Amplitud', 'Total Ayer', `${d.rfallY} mm`, `1h: ${d.hourlyrainYH} mm`, 'Amplitud', `${d.temprangeY}&deg;C`, d.yesterday);
+      html += cardPar('solar', '☀️', 'Solar / UV / Horas Sol', 'Solar / UV', `${d.solarYH} W · ${d.UVYH}`, d.TsolarYH, 'Horas Sol', `${d.YSunshineHours} h`, 'Ayer');
+      html += `</div>`;
+      
+      html += `<div class="seccion-titulo">Extremos de ${d.monthname || 'este mes'} ${d.year || ''}</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🌡', 'Temperatura Mes', 'Máx', `${d.MonthTempH}&deg;C`, `${d.MonthTempHD} · ${d.MonthTempHT}`, 'Mín', `${d.MonthTempL}&deg;C`, `${d.MonthTempLD} · ${d.MonthTempLT}`);
+      html += cardPar('dir', '📊', 'Extremos Diarios Mes', 'Mín +Alta', `${d.MonthMinTempH}&deg;C`, d.MonthMinTempHD, 'Máx +Baja', `${d.MonthMaxTempL}&deg;C`, d.MonthMaxTempLD);
+      html += cardPar('hum', '💧', 'Humedad Mes', 'Máx', `${d.MonthHumH}%`, `${d.MonthHumHD} · ${d.MonthHumHT}`, 'Mín', `${d.MonthHumL}%`, `${d.MonthHumLD} · ${d.MonthHumLT}`);
+      html += cardPar('dew', '💧', 'Punto de Rocío Mes', 'Máx', `${d.MonthDewPointH}&deg;C`, `${d.MonthDewPointHD}`, 'Mín', `${d.MonthDewPointL}&deg;C`, `${d.MonthDewPointLD}`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', 'Sensación / Chill Mes', 'Sens. Mín', `${d.MonthFeelsLikeL}&deg;C`, d.MonthFeelsLikeLD, 'Chill Mín', `${d.MonthWChillL}&deg;C`, d.MonthWChillLD);
+      html += cardPar('heat', '🔥', 'Calor / Aparente Mes', 'Heat Máx', `${d.MonthHeatIndexH}&deg;C`, d.MonthHeatIndexHD, 'Aparente', `${d.MonthAppTempH}&deg;C`, d.MonthAppTempHD);
+      html += cardPar('viento', '💨', 'Viento Máximo Mes', 'Racha', `${d.MonthGustH} km/h`, `${d.MonthGustHD} · ${d.MonthGustHT}`, 'Media / Rec.', `${d.MonthWindH} km/h`, `${d.MonthWindRunH} km`);
+      html += cardPar('presion', '◉', 'Presión Mes', 'Máx', `${d.MonthPressH}`, `${d.MonthPressHD}`, 'Mín', `${d.MonthPressL}`, `${d.MonthPressLD}`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('lluvia', '☔', 'Lluvia Acumulada Mes', `${d.rmonth} <span class="unidad">mm</span>`, `Día máx: ${d.MonthDailyRainH} mm (${d.MonthDailyRainHD})`);
+      html += cardPar('lluvia', '🌧️', 'Intensidad Lluvia Mes', 'Máx 1h', `${d.MonthHourlyRainH} mm`, d.MonthHourlyRainHD, 'Rain Rate', `${d.MonthRainRateH} mm/h`, d.MonthRainRateHD);
+      html += cardPar('et-card', '📅', 'Días Secos / Lluvia Mes', 'Secos', `${d.MonthDryDays} días`, `Racha: ${d.MonthLongestDryPeriod}d`, 'Lluvia', `${d.MonthWetDays} días`, `Racha: ${d.MonthLongestWetPeriod}d`);
+      html += cardPar('solar', '🌡️', 'Amplitud Térmica Mes', 'Máxima', `${d.MonthHighDailyTempRange}&deg;C`, d.MonthHighDailyTempRangeD, 'Mínima', `${d.MonthLowDailyTempRange}&deg;C`, d.MonthLowDailyTempRangeD);
+      html += `</div>`;
+      
+      html += `<div class="seccion-titulo">Extremos del A&ntilde;o ${d.year || ''} y R&eacute;cords Hist&oacute;ricos</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🏆', `Temperatura ${d.year}`, 'Máx Año', `${d.YearTempH}&deg;C`, `${d.YearTempHD} · ${d.YearTempHT}`, 'Mín Año', `${d.YearTempL}&deg;C`, `${d.YearTempLD} · ${d.YearTempLT}`);
+      html += cardPar('dir', '📊', `Extremos Diarios ${d.year}`, 'Mín +Alta', `${d.YearMinTempH}&deg;C`, d.YearMinTempHD, 'Máx +Baja', `${d.YearMaxTempL}&deg;C`, d.YearMaxTempLD);
+      html += cardPar('hum', '💧', `Humedad ${d.year}`, 'Máx Año', `${d.YearHumH}%`, d.YearHumHD, 'Mín Año', `${d.YearHumL}%`, d.YearHumLD);
+      html += cardPar('dew', '💧', `Punto de Rocío ${d.year}`, 'Máx Año', `${d.YearDewPointH}&deg;C`, d.YearDewPointHD, 'Mín Año', `${d.YearDewPointL}&deg;C`, d.YearDewPointLD);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', `Frío Extremo ${d.year}`, 'Sens. Mín', `${d.YearFeelsLikeL}&deg;C`, d.YearFeelsLikeLD, 'Chill Mín', `${d.YearWChillL}&deg;C`, d.YearWChillLD);
+      html += cardPar('heat', '🔥', `Calor Extremo ${d.year}`, 'Sens. Máx', `${d.YearFeelsLikeH}&deg;C`, d.YearFeelsLikeHD, 'Heat Máx', `${d.YearHeatIndexH}&deg;C`, d.YearHeatIndexHD);
+      html += cardPar('viento', '💨', `Viento Máximo ${d.year}`, 'Racha Máx', `${d.YearGustH} km/h`, d.YearGustHD, 'Media Máx', `${d.YearWindH} km/h`, `Rec: ${d.YearWindRunH} km`);
+      html += cardPar('presion', '◉', `Presión ${d.year}`, 'Máx Año', `${d.YearPressH}`, d.YearPressHD, 'Mín Año', `${d.YearPressL}`, d.YearPressLD);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('lluvia', '☔', `Lluvia Anual ${d.year}`, `${d.ryear} <span class="unidad">mm</span>`, `Mes máx: ${d.YearMonthlyRainH} mm (${d.YearMonthlyRainHD})`);
+      html += cardPar('lluvia', '⛈️', 'Récords Lluvia Corta', 'Máx Día', `${d.YearDailyRainH} mm`, d.YearDailyRainHD, '24h / 1h', `${d.YearRain24HourH} / ${d.YearHourlyRainH} mm`, `Rate: ${d.YearRainRateH} mm/h`);
+      html += cardPar('et-card', '🌵', 'Rachas Seca / Húmeda', 'Seca Máx', `${d.YearLongestDryPeriod} días`, `Hasta ${d.YearLongestDryPeriodD}`, 'Húmeda Máx', `${d.YearLongestWetPeriod} días`, `Hasta ${d.YearLongestWetPeriodD}`);
+      html += cardPar('solar', '🌡️', 'Amplitud Térmica Año', 'Máxima', `${d.YearHighDailyTempRange}&deg;C`, d.YearHighDailyTempRangeD, 'Mínima', `${d.YearLowDailyTempRange}&deg;C`, d.YearLowDailyTempRangeD);
+      html += `</div>`;
+
+      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const selectPrevio = document.getElementById('select-mes');
+      const mesActualIdx = selectPrevio ? parseInt(selectPrevio.value) : new Date().getMonth();
+
+      html += `<div class="seccion-titulo">Desglose Histórico Mes a Mes (${d.year || ''})</div>`;
+      html += `<div class="mes-selector-bar">
+                 <select id="select-mes" class="mes-select" onchange="renderMesDetalle(this.value)">
+                   ${meses.map((m, i) => `<option value="${i}" ${i === mesActualIdx ? 'selected' : ''}>Ver datos de ${m} ${d.year || ''}</option>`).join('')}
+                 </select>
+               </div>`;
+      html += `<div id="contenedor-mes-detalle" style="display:flex; flex-direction:column; gap:15px;"></div>`;
+
+      document.getElementById('contenedor-principal').innerHTML = html;
+      window._meteoData = d;
+      renderMesDetalle(mesActualIdx);
+    }
+
+    function renderMesDetalle(idx) {
+      const d = window._meteoData;
+      if (!d || !d.monthlyrecs) return;
+      const m = d.monthlyrecs;
+      const i = parseInt(idx);
+
+      let mHtml = `<div class="fila-grid">`;
+      mHtml += cardPar('temp', '🌡', 'Temperatura', 'Máx', `${m.hightemp[i]}&deg;C`, m.hightempT[i], 'Mín', `${m.lowtemp[i]}&deg;C`, m.lowtempT[i]);
+      mHtml += cardPar('dir', '📊', 'Extremos Diarios', 'Mín +Alta', `${m.highmintemp[i]}&deg;C`, m.highmintempT[i], 'Máx +Baja', `${m.lowmaxtemp[i]}&deg;C`, m.lowmaxtempT[i]);
+      mHtml += cardPar('hum', '💧', 'Humedad', 'Máx', `${m.highhum[i]}%`, m.highhumT[i], 'Mín', `${m.lowhum[i]}%`, m.lowhumT[i]);
+      mHtml += cardPar('dew', '💧', 'Punto de Rocío', 'Máx', `${m.highDP[i]}&deg;C`, m.highDPT[i], 'Mín', `${m.lowDP[i]}&deg;C`, m.lowDPT[i]);
+      mHtml += `</div>`;
+
+      mHtml += `<div class="fila-grid">`;
+      mHtml += cardPar('chill', '❄️', 'Sensación / Chill', 'Sens. Mín', `${m.lowfeelslike[i]}&deg;C`, m.lowfeelslikeT[i], 'Chill Mín', `${m.lowchill[i]}&deg;C`, m.lowchillT[i]);
+      mHtml += cardPar('heat', '🔥', 'Sens. Máx / Calor', 'Sens. Máx', `${m.highfeelslike[i]}&deg;C`, m.highfeelslikeT[i], 'Heat Máx', `${m.highheatindex[i]}&deg;C`, m.highheatindexT[i]);
+      mHtml += cardPar('lluvia', '☔', 'Precipitación Mes', 'Total Mes', `${m.monthlyrain[i]} mm`, `Días: ${m.wetDays[i]} lluvia / ${m.dryDays[i]} secos`, 'Máx 24h', `${m.rain24h[i]} mm`, `Rate: ${m.rainrate[i]} mm/h`);
+      mHtml += cardPar('viento', '💨', 'Viento y Presión', 'Racha Máx', `${m.highgust[i]} km/h`, m.highgustT[i], 'Presión', `${m.highpress[i]} / ${m.lowpress[i]}`, 'Máx / Mín hPa');
+      mHtml += `</div>`;
+
+      document.getElementById('contenedor-mes-detalle').innerHTML = mHtml;
+    }
+
+    async function cargarDatos() {
+      try {
+        const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Error al cargar JSON de extremos');
+        const data = await res.json();
+        document.getElementById('sync-time-extremos').innerText = data.update || '--';
+        document.getElementById('began-date').innerText = data.recordsbegandate || '--';
+        renderDashboard(data);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    
+const RUTA_JSON = 'https://meteotetuan.w5.lt/cumulus/webfiles/';
+    let rangoActual = '24h';
+
+    function renderizarGraficoNativo(idCanvas, series, opciones) {
+      const canvas = document.getElementById(idCanvas);
+      if (!canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = rect.width || 400;
+      const height = rect.height || 200;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const seriesValidas = series.filter(s => Array.isArray(s.datos) && s.datos.length > 0);
+      if (seriesValidas.length === 0) {
+        ctx.fillStyle = '#a0aec0';
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sin datos disponibles en este rango', width / 2, height / 2);
+        return;
+      }
+
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+
+      seriesValidas.forEach(s => {
+        s.datos.forEach(pt => {
+          if (pt[0] < minX) minX = pt[0];
+          if (pt[0] > maxX) maxX = pt[0];
+          if (pt[1] < minY) minY = pt[1];
+          if (pt[1] > maxY) maxY = pt[1];
+        });
+      });
+
+      if (opciones && typeof opciones.minY === 'number') minY = Math.min(minY, opciones.minY);
+      if (minY === maxY) {
+        minY = Math.max(0, minY - 1);
+        maxY += 1;
+      } else {
+        const margen = (maxY - minY) * 0.08;
+        if (!(opciones && typeof opciones.minY === 'number' && minY === opciones.minY)) {
+          minY -= margen;
+        }
+        maxY += margen;
+      }
+
+      const padLeft = 42;
+      const padRight = 14;
+      const padTop = 10;
+      const padBottom = 24;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const getX = t => padLeft + ((t - minX) / (maxX - minX || 1)) * plotW;
+      const getY = v => padTop + plotH - ((v - minY) / (maxY - minY || 1)) * plotH;
+
+      ctx.strokeStyle = '#edf2f7';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#718096';
+      ctx.font = '10px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const pasosY = 4;
+      for (let i = 0; i <= pasosY; i++) {
+        const val = minY + ((maxY - minY) * i) / pasosY;
+        const y = getY(val);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        const decimales = (opciones && opciones.decimales !== undefined) ? opciones.decimales : 1;
+        ctx.fillText(val.toFixed(decimales), padLeft - 6, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const pasosX = 4;
+      for (let i = 0; i <= pasosX; i++) {
+        const ts = minX + ((maxX - minX) * i) / pasosX;
+        const x = getX(ts);
+        const fecha = new Date(ts);
+        const etiquetaX = (opciones && opciones.modoFecha)
+          ? fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })
+          : fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        ctx.fillText(etiquetaX, x, height - padBottom + 6);
+      }
+
+      seriesValidas.forEach(s => {
+        ctx.save();
+        if (s.barras) {
+          const anchoBarra = Math.max(3, Math.min(18, (plotW / s.datos.length) * 0.65));
+          ctx.fillStyle = s.color;
+          s.datos.forEach(pt => {
+            const x = getX(pt[0]) - anchoBarra / 2;
+            const y = getY(pt[1]);
+            const h = (padTop + plotH) - y;
+            if (h > 0) ctx.fillRect(x, y, anchoBarra, h);
+          });
+        } else {
+          ctx.beginPath();
+          s.datos.forEach((pt, idx) => {
+            const x = getX(pt[0]);
+            const y = getY(pt[1]);
+            if (idx === 0) {
+              ctx.moveTo(x, y);
+            } else if (s.escalonada) {
+              const prevY = getY(s.datos[idx - 1][1]);
+              ctx.lineTo(x, prevY);
+              ctx.lineTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          });
+
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.grosor || 2;
+          if (s.discontinua) ctx.setLineDash([4, 4]);
+          ctx.stroke();
+
+          if (s.relleno && s.datos.length > 1) {
+            const ultimoX = getX(s.datos[s.datos.length - 1][0]);
+            const primerX = getX(s.datos[0][0]);
+            ctx.lineTo(ultimoX, padTop + plotH);
+            ctx.lineTo(primerX, padTop + plotH);
+            ctx.closePath();
+            ctx.fillStyle = s.relleno;
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+    }
+    async function leerJson(archivo) {
+      const res = await fetch(`${RUTA_JSON}${archivo}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`Error leyendo ${archivo}`);
+      return await res.json();
+    }
+
+    const recortarRango = (arr, dias) => {
+      if (!Array.isArray(arr)) return [];
+      return dias > 0 ? arr.slice(-dias) : arr;
+    };
+
+    function extraerSerie(obj, ...posiblesClaves) {
+      if (!obj || typeof obj !== 'object') return [];
+      const clavesReales = Object.keys(obj);
+      for (const buscada of posiblesClaves) {
+        const encontrada = clavesReales.find(k => k.toLowerCase() === buscada.toLowerCase());
+        if (encontrada && Array.isArray(obj[encontrada])) {
+          return obj[encontrada].filter(pt => Array.isArray(pt) && pt[1] !== null && pt[1] !== undefined);
+        }
+      }
+      return [];
+    }
+
+    function cambiarRango(nuevoRango, boton) {
+      rangoActual = nuevoRango;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+      if (boton) boton.classList.add('activo');
+      cargarTodosLosGraficos();
+    }
+
+    async function cargarTodosLosGraficos() {
+      try {
+        if (rangoActual === '24h') {
+          document.getElementById('titulo-periodo').innerHTML = '📈 Evoluci&oacute;n Meteorol&oacute;gica (24 Horas)';
+          document.getElementById('lbl-temp').innerHTML = '🌡️ Temperatura y Roc&iacute;o';
+          document.getElementById('leg-temp').innerHTML = '<span style="color:#4a69bd;">● Temp</span><span style="color:#10ac84;">● Roc&iacute;o</span>';
+          document.getElementById('lbl-hum').innerHTML = '💧 Humedad Relativa';
+          document.getElementById('leg-hum').innerHTML = '';
+          document.getElementById('lbl-press').innerHTML = '◉ Presi&oacute;n Atmosf&eacute;rica';
+          document.getElementById('leg-press').innerHTML = '';
+          document.getElementById('lbl-rain').innerHTML = '☔ Lluvia Acumulada';
+          document.getElementById('lbl-wind').innerHTML = '💨 Viento y Rachas';
+          document.getElementById('leg-wind').innerHTML = '<span style="color:#3c6382;">● Racha</span><span style="color:#70a1ff;">● Medio</span>';
+          document.getElementById('lbl-solar').innerHTML = '☀️ Radiaci&oacute;n Solar';
+          document.getElementById('fila-airlink').style.display = 'grid';
+
+          const [tempD, humD, pressD, rainD, windD, solarD, airD] = await Promise.all([
+            leerJson('tempdata.json').catch(() => ({})),
+            leerJson('humdata.json').catch(() => ({})),
+            leerJson('pressdata.json').catch(() => ({})),
+            leerJson('raindata.json').catch(() => ({})),
+            leerJson('winddata.json').catch(() => ({})),
+            leerJson('solardata.json').catch(() => ({})),
+            leerJson('airquality.json').catch(() => ({}))
+          ]);
+
+          renderizarGraficoNativo('chart-temp', [
+            { datos: extraerSerie(tempD, 'temp'), color: '#4a69bd', relleno: 'rgba(74, 105, 189, 0.14)', grosor: 2.2 },
+            { datos: extraerSerie(tempD, 'dew'), color: '#10ac84', grosor: 1.6, discontinua: true }
+          ], { decimales: 1, modoFecha: false });
+
+          renderizarGraficoNativo('chart-hum', [
+            { datos: extraerSerie(humD, 'hum'), color: '#60a3bc', relleno: 'rgba(96, 163, 188, 0.18)', grosor: 2.2 }
+          ], { decimales: 0, modoFecha: false });
+
+          renderizarGraficoNativo('chart-press', [
+            { datos: extraerSerie(pressD, 'press'), color: '#38ada9', relleno: 'rgba(56, 173, 169, 0.15)', grosor: 2.2 }
+          ], { decimales: 1, modoFecha: false });
+
+          renderizarGraficoNativo('chart-rain', [
+            { datos: extraerSerie(rainD, 'rfall'), color: '#20b2aa', relleno: 'rgba(32, 178, 170, 0.25)', grosor: 2.2, escalonada: true }
+          ], { minY: 0, decimales: 1, modoFecha: false });
+
+          renderizarGraficoNativo('chart-wind', [
+            { datos: extraerSerie(windD, 'wgust'), color: '#3c6382', relleno: 'rgba(60, 99, 130, 0.14)', grosor: 2 },
+            { datos: extraerSerie(windD, 'wspeed'), color: '#70a1ff', grosor: 1.8 }
+          ], { minY: 0, decimales: 0, modoFecha: false });
+
+          renderizarGraficoNativo('chart-solar', [
+            { datos: extraerSerie(solarD, 'SolarRad'), color: '#fa983a', relleno: 'rgba(250, 152, 58, 0.22)', grosor: 2.2 }
+          ], { minY: 0, decimales: 0, modoFecha: false });
+
+          renderizarGraficoNativo('chart-air', [
+            { datos: extraerSerie(airD, 'pm2p5', 'pm25'), color: '#348aa7', relleno: 'rgba(52, 138, 167, 0.16)', grosor: 2.2 },
+            { datos: extraerSerie(airD, 'pm10'), color: '#22577a', grosor: 1.8 }
+          ], { minY: 0, decimales: 1, modoFecha: false });
+
+        } else {
+          const dias = rangoActual === '30d' ? 30 : 0;
+          document.getElementById('titulo-periodo').innerHTML = dias === 30
+            ? '📅 Evoluci&oacute;n Diaria (&Uacute;ltimos 30 D&iacute;as)'
+            : '🏛️ Hist&oacute;rico Diario Completo';
+
+          document.getElementById('lbl-temp').innerHTML = '🌡️ Temp. M&aacute;x y M&iacute;n Diaria';
+          document.getElementById('leg-temp').innerHTML = '<span style="color:#e55039;">● M&aacute;x</span><span style="color:#4a69bd;">● M&iacute;n</span>';
+          document.getElementById('lbl-hum').innerHTML = '💧 Humedad M&aacute;x y M&iacute;n Diaria';
+          document.getElementById('leg-hum').innerHTML = '<span style="color:#3c6382;">● M&aacute;x</span><span style="color:#60a3bc;">● M&iacute;n</span>';
+          document.getElementById('lbl-press').innerHTML = '◉ Presi&oacute;n M&aacute;x y M&iacute;n Diaria';
+          document.getElementById('leg-press').innerHTML = '<span style="color:#079992;">● M&aacute;x</span><span style="color:#38ada9;">● M&iacute;n</span>';
+          document.getElementById('lbl-rain').innerHTML = '☔ Lluvia Total Diaria';
+          document.getElementById('lbl-wind').innerHTML = '💨 Racha M&aacute;xima Diaria';
+          document.getElementById('leg-wind').innerHTML = '';
+          document.getElementById('lbl-solar').innerHTML = '☀️ Radiaci&oacute;n M&aacute;xima Diaria';
+          document.getElementById('fila-airlink').style.display = 'none';
+
+          const [tempA, humA, pressA, rainA, windA, solarA] = await Promise.all([
+            leerJson('alldailytempdata.json').catch(() => ({})),
+            leerJson('alldailyhumdata.json').catch(() => ({})),
+            leerJson('alldailypressdata.json').catch(() => ({})),
+            leerJson('alldailyraindata.json').catch(() => ({})),
+            leerJson('alldailywinddata.json').catch(() => ({})),
+            leerJson('alldailysolardata.json').catch(() => ({}))
+          ]);
+
+          renderizarGraficoNativo('chart-temp', [
+            { datos: recortarRango(extraerSerie(tempA, 'maxTemp'), dias), color: '#e55039', grosor: 2.2 },
+            { datos: recortarRango(extraerSerie(tempA, 'minTemp'), dias), color: '#4a69bd', grosor: 2.2 }
+          ], { decimales: 1, modoFecha: true });
+
+          renderizarGraficoNativo('chart-hum', [
+            { datos: recortarRango(extraerSerie(humA, 'maxHum'), dias), color: '#3c6382', grosor: 2 },
+            { datos: recortarRango(extraerSerie(humA, 'minHum'), dias), color: '#60a3bc', grosor: 2 }
+          ], { decimales: 0, modoFecha: true });
+
+          renderizarGraficoNativo('chart-press', [
+            { datos: recortarRango(extraerSerie(pressA, 'maxBaro', 'maxPress', 'press'), dias), color: '#079992', grosor: 2 },
+            { datos: recortarRango(extraerSerie(pressA, 'minBaro', 'minPress'), dias), color: '#38ada9', grosor: 2 }
+          ], { decimales: 1, modoFecha: true });
+
+          renderizarGraficoNativo('chart-rain', [
+            { datos: recortarRango(extraerSerie(rainA, 'rain', 'rfall'), dias), color: '#20b2aa', barras: true }
+          ], { minY: 0, decimales: 1, modoFecha: true });
+
+          renderizarGraficoNativo('chart-wind', [
+            { datos: recortarRango(extraerSerie(windA, 'maxGust', 'wgust'), dias), color: '#3c6382', relleno: 'rgba(60, 99, 130, 0.16)', grosor: 2.2 }
+          ], { minY: 0, decimales: 0, modoFecha: true });
+
+          renderizarGraficoNativo('chart-solar', [
+            { datos: recortarRango(extraerSerie(solarA, 'maxSolar', 'SolarRad'), dias), color: '#fa983a', relleno: 'rgba(250, 152, 58, 0.22)', grosor: 2.2 }
+          ], { minY: 0, decimales: 0, modoFecha: true });
+        }
+
+        const ahora = new Date();
+        document.getElementById('sync-time-graficos').innerText =
+          ahora.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+          ' ' +
+          ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+      } catch (err) {
+        console.error('Error cargando gráficos:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarDatos();
+      cargarTodosLosGraficos();
+    });
+
+    setInterval(cargarDatos, 60000);
+    setInterval(cargarTodosLosGraficos, 600000);
+  </script>
+</body>
+</html>
