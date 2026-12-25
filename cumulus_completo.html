@@ -152,9 +152,71 @@
       border: 1px solid #e2e8f0;
     }
     .center-wrapper { text-align: center; }
+ /* CABECERA Y BOTÓN VOLVER */
+    .cabecera-web {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .cabecera-web h1 {
+      color: #2d3748;
+      font-size: 1.8rem;
+      margin: 0 0 12px 0;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .encabezado img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: block;
+      margin: 0 auto;
+    }
+    .nav-volver {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 12px;
+    }
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #2d3748;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease;
+    }
+    .btn-volver:hover {
+      background-color: #4a69bd;
+    }	  
   </style>
 </head>
 <body>
+  <div class="cabecera-web">
+    <div class="nav-volver">
+      <a href="https://meteotetuan.github.io" class="btn-volver">&larr; Volver a MeteoTetu&aacute;n</a>
+    </div>
+
+    <!-- =========================================================
+         LOGO
+    ========================================================== -->
+    <h1>MeteoTetu&aacute;n</h1>
+
+    <!-- =========================================================
+         ENCABEZADO
+    ========================================================== -->
+    <div class="encabezado" id="inicio">
+      <img
+        src="images/encabezado2.png"
+        style="border-radius: 15px;"
+        alt="MeteoTetuán"
+      >
+    </div>
+  </div>	
 
   <div class="dashboard-grid" id="contenedor-principal">
     <!-- Se rellena automáticamente desde Cumulus MX -->
