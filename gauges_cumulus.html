@@ -5,14 +5,15 @@
   <title>Instrumentos en Tiempo Real - MeteoTetu&aacute;n</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <style>
-    /* DISEÑO VISUAL MATTE ELEGANTE - ADAPTADO A RELOJES STEELSERIES (1080PX) */
+    /* DISEÑO VISUAL MATTE ELEGANTE - ESTÁTICO FIJO A 900PX EXACTO */
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #f5f6f8;
       margin: 0 auto;
       padding: 15px;
       color: #1e293b;
-      width: 1080px;
+      width: 900px;
+      overflow-x: hidden;
     }
 
     /* CABECERA Y BOTÓN VOLVER */
@@ -28,7 +29,7 @@
       letter-spacing: -0.5px;
     }
     .encabezado img {
-      max-width: 900px;
+      max-width: 100%;
       width: 100%;
       height: auto;
       border-radius: 15px;
@@ -78,16 +79,33 @@
       background: #cbd5e0;
     }
 
-    /* TARJETA CONTENEDORA DE LOS INSTRUMENTOS */
+    /* TARJETA CONTENEDORA AJUSTADA A 900PX */
     .tarjeta-gauges {
       background: #ffffff;
       border-radius: 16px;
       padding: 15px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.05);
       border: 1px solid #e2e8f0;
-      width: 1050px;
+      width: 900px;
+      box-sizing: border-box;
       margin: 0 auto;
       overflow: hidden;
+    }
+
+    /* CONTENEDOR DE ESCALADO PARA QUE 1050PX QUEPAN EN 870PX SIN SCROLL */
+    .gauges-scale-wrapper {
+      width: 870px;
+      height: 1120px;
+      overflow: hidden;
+      position: relative;
+    }
+    #iframe-gauges {
+      width: 1050px;
+      height: 1350px;
+      border: none;
+      display: block;
+      transform: scale(0.8285);
+      transform-origin: top left;
     }
 
     /* PIE DE PÁGINA UNIFICADO */
@@ -115,14 +133,8 @@
       <a id="btn-volver-top" href="#" class="btn-volver">&larr; Volver a MeteoTetu&aacute;n</a>
     </div>
 
-    <!-- =========================================================
-         LOGO
-    ========================================================== -->
     <h1>MeteoTetu&aacute;n</h1>
 
-    <!-- =========================================================
-         ENCABEZADO
-    ========================================================== -->
     <div class="encabezado" id="inicio">
       <img
         src="images/encabezado2.png"
@@ -135,14 +147,13 @@
   <div class="seccion-titulo">Estaci&oacute;n en Tiempo Real: Instrumentos (SteelSeries Gauges)</div>
 
   <div class="tarjeta-gauges">
-    <iframe 
-      id="iframe-gauges"
-      width="1050" 
-      height="1350" 
-      frameborder="0" 
-      scrolling="no" 
-      style="width: 1050px; min-width: 1050px; max-width: 1050px; border: none; overflow: hidden; display: block;">
-    </iframe>
+    <div class="gauges-scale-wrapper" id="scale-wrapper">
+      <iframe 
+        id="iframe-gauges"
+        frameborder="0" 
+        scrolling="no">
+      </iframe>
+    </div>
   </div>
 
   <div class="center-wrapper">
@@ -151,24 +162,29 @@
 
   <script>
     (function () {
-      // Rutas construidas limpiamente para evitar recortes al copiar
       const HOME_URL   = "https://" + "meteotetuan." + "github.io";
       const GAUGES_URL = "https://" + "meteotetuan." + "w5.lt/gauges/web_server/gauges-ss-basic.htm";
+      const ESCALA     = 0.8285;
 
       const btnVolver = document.getElementById('btn-volver-top');
       if (btnVolver) btnVolver.href = HOME_URL;
 
       const iframe = document.getElementById('iframe-gauges');
+      const wrapper = document.getElementById('scale-wrapper');
+
       if (iframe) {
         iframe.src = GAUGES_URL;
         iframe.onload = function() {
           try {
             const altoReal = iframe.contentWindow.document.documentElement.scrollHeight;
             if (altoReal > 0) {
-              iframe.style.height = (altoReal + 20) + 'px';
+              const altoFinal = altoReal + 20;
+              iframe.style.height = altoFinal + 'px';
+              if (wrapper) wrapper.style.height = Math.round(altoFinal * ESCALA) + 'px';
             }
           } catch (e) {
             iframe.style.height = '1350px';
+            if (wrapper) wrapper.style.height = Math.round(1350 * ESCALA) + 'px';
           }
         };
       }
