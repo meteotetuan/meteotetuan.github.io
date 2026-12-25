@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MeteoTetu&aacute;n - Tiempo Real, Extremos e Hist&oacute;ricos</title>
+  <style>
+    /* DISEÑO VISUAL MATTE ELEGANTE - ESTÁTICO FIJO A 900PX */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f6f8;
+      margin: 0 auto;
+      padding: 15px;
+      color: #fff;
+      width: 900px;
+    }
+
+    .dashboard-grid {
+      width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .seccion-titulo {
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 14px 0 -4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seccion-titulo::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #cbd5e0;
+    }
+
+    .fila-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .tarjeta {
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .icono { font-size: 1.4rem; margin-bottom: 4px; opacity: 0.9; }
+
+    .tarjeta h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 600;
+    }
+
+    .valor { font-size: 1.85rem; font-weight: 700; margin: 0; line-height: 1.15; }
+    .unidad { font-size: 0.9rem; font-weight: 500; color: rgba(255, 255, 255, 0.85); margin-left: 2px; }
+
+    .extremo-par {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      margin-top: 2px;
+      gap: 6px;
+    }
+    .extremo-bloque {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+    .extremo-tag {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.78);
+      font-weight: 600;
+    }
+    .extremo-dato { font-size: 1.18rem; font-weight: 700; margin-top: 1px; }
+    .extremo-hora {
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.16);
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-top: 4px;
+      display: inline-block;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    /* PALETA DE COLORES UNIFICADA */
+    .temp { background-color: #4a69bd; }
+    .hum { background-color: #60a3bc; }
+    .viento { background-color: #3c6382; }
+    .dir { background-color: #6a89cc; }
+    .presion { background-color: #38ada9; }
+    .lluvia { background-color: #20b2aa; }
+    .uv { background-color: #d4af37; }
+    .solar { background-color: #fa983a; }
+    .chill { background-color: #70a1ff; }
+    .heat { background-color: #ff6b81; }
+    .dew { background-color: #10ac84; }
+    .apptemp { background-color: #546de5; }
+    .et-card { background-color: #079992; }
+    .dry-card { background-color: #cd6133; }
+    .mes-card { background-color: #2c3e50; }
+
+    /* Selector de mes limpio */
+    .mes-selector-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: -4px;
+    }
+    .mes-select {
+      background: #edf2f7;
+      color: #2d3748;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .actualizado {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4a5568;
+      font-weight: 600;
+      background: #edf2f7;
+      padding: 8px 25px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 18px auto 0 auto;
+      border: 1px solid #e2e8f0;
+    }
+    .center-wrapper { text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-grid" id="contenedor-principal">
+    <!-- Se rellena automáticamente desde Cumulus MX -->
+  </div>
+
+  <div class="center-wrapper">
+    <div class="actualizado">Sincronizado con Cumulus MX: <span id="sync-time">--/--/---- --:--</span> &middot; Inicio registros: <span id="began-date">--</span></div>
+  </div>
+  
+  <script>
+	  
+	  // URL del proxy de Cumulus (construida limpiamente para evitar recortes)
+    const DOM_CUMULUS = "meteotetuan." + "w5.lt";
+    const JSON_URL = "https://" + DOM_CUMULUS + "/cumulus_proxy.php";
+
+    function parseCumulusNum(val) {
+      if (val === null || val === undefined || val === '-' || val === '') return null;
+      const num = parseFloat(String(val).replace(',', '.'));
+      return isNaN(num) ? null : num;
+    }
+
+    function fmtNum(val, decimals = 1, fallback = '--') {
+      const n = parseCumulusNum(val);
+      return n !== null ? n.toFixed(decimals) : fallback;
+    }
+
+    function cleanTime(str) {
+      if (!str || str === '-' || str === '----' || str === '00:00') return '--';
+      let s = String(str).trim();
+      const m1 = s.match(/^at\s+(\d{1,2}:\d{2})\s+on\s+(.+)$/i);
+      if (m1) return `${m1[2]} (${m1[1]})`;
+      const m2 = s.match(/^on\s+(.+)$/i);
+      if (m2) return m2[1];
+      const m3 = s.match(/^to\s+(.+)$/i);
+      if (m3) return `Hasta ${m3[1]}`;
+      return s;
+    }
+
+    function traducirTendencia(trendEn) {
+      const mapa = {
+        "Rising very rapidly":  "Subiendo muy rápido",
+        "Rising quickly":       "Subiendo rápido",
+        "Rising":               "Subiendo",
+        "Rising slowly":        "Subiendo lento",
+        "Steady":               "Estable",
+        "Falling slowly":       "Bajando lento",
+        "Falling":              "Bajando",
+        "Falling quickly":      "Bajando rápido",
+        "Falling very rapidly": "Bajando muy rápido"
+      };
+      return mapa[trendEn] || trendEn || "Estable";
+    }
+
+    function traducirFaseLunar(phaseEn) {
+      const mapa = {
+        "New Moon":        { texto: "Luna Nueva",       icono: "🌑" },
+        "Waxing Crescent": { texto: "Creciente",        icono: "🌒" },
+        "First Quarter":   { texto: "Cuarto Creciente", icono: "🌓" },
+        "Waxing Gibbous":  { texto: "Gibosa Creciente", icono: "🌔" },
+        "Full Moon":       { texto: "Luna Llena",       icono: "🌕" },
+        "Waning Gibbous":  { texto: "Gibosa Menguante", icono: "🌖" },
+        "Last Quarter":    { texto: "Cuarto Menguante", icono: "🌗" },
+        "Third Quarter":   { texto: "Cuarto Menguante", icono: "🌗" },
+        "Waning Crescent": { texto: "Menguante",        icono: "🌘" }
+      };
+      return mapa[phaseEn] || { texto: phaseEn || "--", icono: "🌕" };
+    }
+
+    function obtenerRiesgosHTML(tempC, hum, dewC, windKmh, gustKmh) {
+      // 1. Riesgo de Incendio (CBI + Regla 30-30-30)
+      let incVal = "Bajo", incBg = "#27ae60", incSub = "Índice CBI: --";
+      if (tempC !== null && hum !== null) {
+        const cbi = (((110 - 1.373 * hum) - 0.54 * (10.20 - tempC)) * (124 * Math.pow(10, -0.0142 * hum))) / 60;
+        if ((tempC >= 30 && hum <= 30 && ((gustKmh ?? 0) >= 30 || (windKmh ?? 0) >= 30)) || cbi >= 90) {
+          incVal = "Extremo"; incBg = "#c0392b";
+        } else if (cbi >= 75) {
+          incVal = "Muy Alto"; incBg = "#e74c3c";
+        } else if (cbi >= 50) {
+          incVal = "Alto"; incBg = "#e67e22";
+        } else if (cbi >= 30) {
+          incVal = "Moderado"; incBg = "#f1c40f";
+        }
+        incSub = `Índice CBI: ${Math.max(0, cbi).toFixed(0)}`;
+      }
+
+      // 2. Riesgo de Helada
+      let helVal = "Nulo", helBg = "#27ae60", helSub = dewC !== null ? `Rocío: ${dewC.toFixed(1)} °C` : "Tª y Rocío";
+      if (tempC !== null && dewC !== null) {
+        if (tempC <= 0.5) {
+          helVal = "Helada Activa"; helBg = "#2980b9"; helSub = `Temp: ${tempC.toFixed(1)} °C`;
+        } else if (tempC <= 3.0 && dewC <= 1.0 && (windKmh ?? 0) <= 12) {
+          helVal = "Alto (Nocturno)"; helBg = "#3498db";
+        } else if (tempC <= 5.5 && dewC <= 2.0) {
+          helVal = "Moderado"; helBg = "#00a8ff";
+        }
+      }
+
+      // 3. Riesgo de Niebla
+      let nieVal = "Bajo", nieBg = "#27ae60", nieSub = "Dif. Rocío: -- °C";
+      if (tempC !== null && dewC !== null && hum !== null) {
+        const spread = tempC - dewC;
+        if (spread <= 1.5 && hum >= 92 && (windKmh ?? 0) <= 15) {
+          nieVal = "Alto / Niebla"; nieBg = "#7f8fa6";
+        } else if (spread <= 2.8 && hum >= 85) {
+          nieVal = "Moderado / Bruma"; nieBg = "#718093";
+        }
+        nieSub = `Dif. Rocío: ${spread.toFixed(1)} °C`;
+      }
+
+      // 4. Confort Térmico
+      let conVal = "--", conBg = "#3498db", conSub = "Tetuán (Madrid)";
+      if (tempC !== null && hum !== null) {
+        if (tempC < 5) { conVal = "Muy Frío"; conBg = "#273c75"; }
+        else if (tempC < 13) { conVal = "Fresco / Frío"; conBg = "#487eb0"; }
+        else if (tempC <= 25) { conVal = "Confortable"; conBg = "#27ae60"; }
+        else if (tempC <= 31) { conVal = "Cálido"; conBg = "#e67e22"; }
+        else { conVal = "Calor Intenso"; conBg = "#c0392b"; }
+        conSub = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
+      }
+
+      return `
+        <div class="fila-grid">
+          <div class="tarjeta" style="background-color: ${incBg};">
+            <div class="icono">🔥</div>
+            <h3>Riesgo de Incendio</h3>
+            <p class="valor" style="font-size: 1.4rem;">${incVal}</p>
+            <div><span class="extremo-hora">${incSub}</span></div>
+          </div>
+          <div class="tarjeta" style="background-color: ${helBg};">
+            <div class="icono">🥶</div>
+            <h3>Riesgo de Helada</h3>
+            <p class="valor" style="font-size: 1.4rem;">${helVal}</p>
+            <div><span class="extremo-hora">${helSub}</span></div>
+          </div>
+          <div class="tarjeta" style="background-color: ${nieBg};">
+            <div class="icono">🌫️</div>
+            <h3>Riesgo de Niebla</h3>
+            <p class="valor" style="font-size: 1.4rem;">${nieVal}</p>
+            <div><span class="extremo-hora">${nieSub}</span></div>
+          </div>
+          <div class="tarjeta" style="background-color: ${conBg};">
+            <div class="icono">🌡️</div>
+            <h3>Confort T&eacute;rmico</h3>
+            <p class="valor" style="font-size: 1.4rem;">${conVal}</p>
+            <div><span class="extremo-hora">${conSub}</span></div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function cardPar(clase, icono, titulo, tag1, val1, sub1, tag2, val2, sub2) {
+      return `
+        <div class="tarjeta ${clase}">
+          <div class="icono">${icono}</div>
+          <h3>${titulo}</h3>
+          <div class="extremo-par">
+            <div class="extremo-bloque">
+              <span class="extremo-tag">${tag1}</span>
+              <span class="extremo-dato">${val1}</span>
+              <span class="extremo-hora">${cleanTime(sub1)}</span>
+            </div>
+            <div class="extremo-bloque">
+              <span class="extremo-tag">${tag2}</span>
+              <span class="extremo-dato">${val2}</span>
+              <span class="extremo-hora">${cleanTime(sub2)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cardSingle(clase, icono, titulo, val, sub = null, customBg = null, fontSize = null) {
+      const styleBg = customBg ? `style="background-color: ${customBg};"` : '';
+      const styleVal = fontSize ? `style="font-size: ${fontSize};"` : '';
+      const subHtml = sub ? `<div><span class="extremo-hora">${cleanTime(sub)}</span></div>` : '';
+      return `
+        <div class="tarjeta ${clase}" ${styleBg}>
+          <div class="icono">${icono}</div>
+          <h3>${titulo}</h3>
+          <p class="valor" ${styleVal}>${val}</p>
+          ${subHtml}
+        </div>
+      `;
+    }
+
+    function renderDashboard(d) {
+      let html = '';
+
+      const tempC   = parseCumulusNum(d.temp);
+      const hum     = parseCumulusNum(d.hum);
+      const windKmh = parseCumulusNum(d.wspeed);
+      const gustKmh = parseCumulusNum(d.wgust);
+      const dewC    = parseCumulusNum(d.dew);
+
+      // ==========================================
+      // 1. CONDICIONES ACTUALES (CUMULUS)
+      // ==========================================
+      html += `<div class="seccion-titulo">Condiciones Actuales</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardSingle('temp', '🌡', 'Temperatura actual', `${fmtNum(d.temp, 1)} <span class="unidad">&deg;C</span>`);
+      html += cardSingle('hum', '💧', 'Humedad relativa', `${fmtNum(d.hum, 0)}<span class="unidad">%</span>`);
+      html += cardSingle('viento', '💨', 'Viento', `${fmtNum(d.wspeed, 0)} <span class="unidad">km/h</span>`);
+      html += cardSingle('dir', '🧭', 'Direcci&oacute;n', `${d.wdir || '--'}`);
+      html += `</div>`;
+
+      const trendVal = d.presstrendval ? ` (${d.presstrendval})` : '';
+      html += `<div class="fila-grid">`;
+      html += cardSingle('presion', '◉', 'Presi&oacute;n atmosf&eacute;rica', `${fmtNum(d.press, 1, '----')}<span class="unidad">hPa</span>`, `${traducirTendencia(d.presstrend)}${trendVal}`);
+      html += cardSingle('lluvia', '☔', 'Lluvia hoy', `${fmtNum(d.rfall, 1, '0.0')}<span class="unidad">l/m2</span>`, `Intensidad: ${fmtNum(d.rrate, 1, '0.0')} mm/h`);
+      html += cardSingle('uv', '☀', '&Iacute;ndice UV', `${fmtNum(d.UV, 1, '0.0')} <span class="unidad">UVI</span>`);
+      html += cardSingle('solar', '☀', 'Radiaci&oacute;n Solar', `${fmtNum(d.SolarRad, 0, '0')} <span class="unidad">W/m2</span>`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('chill', '❄️', 'Sensaci&oacute;n (Wind Chill)', `${fmtNum(d.wchill, 1)} <span class="unidad">&deg;C</span>`);
+      html += cardSingle('heat', '🔥', '&Iacute;ndice Calor', `${fmtNum(d.heatindex, 1)} <span class="unidad">&deg;C</span>`);
+      html += cardSingle('dew', '💧', 'Pto. Roc&iacute;o (Dew)', `${fmtNum(d.dew, 1)} <span class="unidad">&deg;C</span>`);
+      html += cardSingle('apptemp', '🌡️', 'Temp. Aparente', `${fmtNum(d.apptemp, 1)} <span class="unidad">&deg;C</span>`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('lluvia', '📅', 'Lluvia Mes / Año', `${fmtNum(d.rmonth, 1, '0.0')} / ${fmtNum(d.ryear, 1, '0.0')} <span class="unidad">mm</span>`, null, '#05c46b', '1.3rem');
+      html += cardSingle('et-card', '🌱', 'ET Hoy', `${fmtNum(d.ET, 2)} <span class="unidad">mm</span>`);
+      html += cardSingle('viento', '🌬️', 'Recorrido Viento', `${fmtNum(d.windrun, 1)} <span class="unidad">km</span>`, `Racha actual: ${fmtNum(d.wgust, 0)} km/h`, '#2f506b');
+      html += cardSingle('dry-card', '🏜️', 'D&iacute;as Sin Lluvia', `${fmtNum(d.ConsecutiveDryDays, 0)} <span class="unidad">d&iacute;as</span>`, `Última: ${d.LastRainTip || '--'}`);
+      html += `</div>`;
+
+      // ==========================================
+      // 2. EXTREMOS DE HOY
+      // ==========================================
+      html += `<div class="seccion-titulo">Extremos de Hoy (${d.date || ''})</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🌡', 'Temperatura Hoy', 'M&aacute;x', `${fmtNum(d.tempTH, 1)}&deg;C`, d.TtempTH, 'M&iacute;n', `${fmtNum(d.tempTL, 1)}&deg;C`, d.TtempTL);
+      html += cardPar('hum', '💧', 'Humedad Hoy', 'M&aacute;x', `${fmtNum(d.humTH, 0)}%`, d.ThumTH, 'M&iacute;n', `${fmtNum(d.humTL, 0)}%`, d.ThumTL);
+      html += cardSingle('viento', '💨', 'Racha M&aacute;xima Hoy', `${fmtNum(d.wgustTM, 0)} <span class="unidad">km/h</span>`, d.TwgustTM, null, '1.7rem');
+      html += cardPar('presion', '◉', 'Presi&oacute;n Hoy', 'M&aacute;x', `${fmtNum(d.pressTH, 1, '----')}`, d.TpressTH, 'M&iacute;n', `${fmtNum(d.pressTL, 1, '----')}`, d.TpressTL);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('chill', '❄️', 'Sensaci&oacute;n M&iacute;nima', `${fmtNum(d.wchillTL, 1)} <span class="unidad">&deg;C</span>`, d.TwchillTL, null, '1.7rem');
+      html += cardSingle('heat', '🔥', '&Iacute;ndice Calor M&aacute;x.', `${fmtNum(d.heatindexTH, 1)} <span class="unidad">&deg;C</span>`, d.TheatindexTH, null, '1.7rem');
+      html += cardPar('apptemp', '🌡️', 'Temp. Aparente Hoy', 'M&aacute;x', `${fmtNum(d.apptempTH, 1)}&deg;C`, d.TapptempTH, 'M&iacute;n', `${fmtNum(d.apptempTL, 1)}&deg;C`, d.TapptempTL);
+      html += cardPar('solar', '☀', 'Sol / UV M&aacute;ximo', 'Solar', `${fmtNum(d.solarTH, 0)} <span style="font-size:0.7rem;">W</span>`, d.TsolarTH, 'UV', `${fmtNum(d.UVTH, 1)}`, d.TUVTH);
+      html += `</div>`;
+
+      // ==========================================
+      // 3. ÍNDICES DE RIESGO METEOROLÓGICO
+      // ==========================================
+      html += `<div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>`;
+      html += obtenerRiesgosHTML(tempC, hum, dewC, windKmh, gustKmh);
+
+      // ==========================================
+      // 4. DATOS ASTRONÓMICOS
+      // ==========================================
+      let duracionStr = d.daylength || '--h --m';
+      if (d.daylength && d.daylength.includes(':')) {
+        const [dh, dm] = d.daylength.split(':');
+        duracionStr = `${dh}h ${dm}m`;
+      }
+      const luna = traducirFaseLunar(d.moonphase);
+      html += `<div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardSingle('', '🌅', 'Amanecer', `${d.sunrise || '--:--'}`, null, '#e58e26');
+      html += cardSingle('', '🌇', 'Atardecer', `${d.sunset || '--:--'}`, null, '#b71540');
+      html += cardSingle('', '☀️', 'Duraci&oacute;n del D&iacute;a', duracionStr, null, '#1e3799', '1.75rem');
+      html += cardSingle('', luna.icono, 'Fase Lunar', luna.texto, `Iluminación: ${d.MoonPercentAbs ?? '--'}%`, '#2f3640', '1.25rem');
+      html += `</div>`;
+
+      // ==========================================
+      // 5. EXTREMOS DE AYER
+      // ==========================================
+      html += `<div class="seccion-titulo">Extremos de Ayer (${d.yesterday || ''})</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🌡', 'Temperatura Ayer', 'Máx', `${d.tempYH}&deg;C`, d.TtempYH, 'Mín', `${d.tempYL}&deg;C`, d.TtempYL);
+      html += cardPar('hum', '💧', 'Humedad Ayer', 'Máx', `${d.humYH}%`, d.ThumYH, 'Mín', `${d.humYL}%`, d.ThumYL);
+      html += cardPar('viento', '💨', 'Viento Ayer', 'Racha', `${d.wgustYM} km/h`, d.TwgustYM, 'Recorrido', `${d.windrunY} km`, `Dom: ${d.domwinddirY}`);
+      html += cardPar('presion', '◉', 'Presión Ayer', 'Máx', `${d.pressYH}`, d.TpressYH, 'Mín', `${d.pressYL}`, d.TpressYL);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', 'Sensación / Windchill', 'Sens. Mín', `${d.feelslikeYL}&deg;C`, d.TfeelslikeYL, 'Chill Mín', `${d.wchillYL}&deg;C`, d.TwchillYL);
+      html += cardPar('heat', '🔥', 'Sens. Máx / Aparente', 'Sens. Máx', `${d.feelslikeYH}&deg;C`, d.TfeelslikeYH, 'Aparente', `${d.apptempYH}&deg;C`, d.TapptempYH);
+      html += cardPar('lluvia', '☔', 'Lluvia y Amplitud', 'Total Ayer', `${d.rfallY} mm`, `1h: ${d.hourlyrainYH} mm`, 'Amplitud', `${d.temprangeY}&deg;C`, d.yesterday);
+      html += cardPar('solar', '☀️', 'Solar / UV / Horas Sol', 'Solar / UV', `${d.solarYH} W · ${d.UVYH}`, d.TsolarYH, 'Horas Sol', `${d.YSunshineHours} h`, 'Ayer');
+      html += `</div>`;
+
+// ==========================================
+      // 6. EXTREMOS DEL MES ACTUAL
+      // ==========================================
+      html += `<div class="seccion-titulo">Extremos de ${d.monthname || 'este mes'} ${d.year || ''}</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🌡', 'Temperatura Mes', 'Máx', `${d.MonthTempH}&deg;C`, `${d.MonthTempHD} · ${d.MonthTempHT}`, 'Mín', `${d.MonthTempL}&deg;C`, `${d.MonthTempLD} · ${d.MonthTempLT}`);
+      html += cardPar('dir', '📊', 'Extremos Diarios Mes', 'Mín +Alta', `${d.MonthMinTempH}&deg;C`, d.MonthMinTempHD, 'Máx +Baja', `${d.MonthMaxTempL}&deg;C`, d.MonthMaxTempLD);
+      html += cardPar('hum', '💧', 'Humedad Mes', 'Máx', `${d.MonthHumH}%`, `${d.MonthHumHD} · ${d.MonthHumHT}`, 'Mín', `${d.MonthHumL}%`, `${d.MonthHumLD} · ${d.MonthHumLT}`);
+      html += cardPar('dew', '💧', 'Punto de Rocío Mes', 'Máx', `${d.MonthDewPointH}&deg;C`, `${d.MonthDewPointHD}`, 'Mín', `${d.MonthDewPointL}&deg;C`, `${d.MonthDewPointLD}`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', 'Sensación / Chill Mes', 'Sens. Mín', `${d.MonthFeelsLikeL}&deg;C`, d.MonthFeelsLikeLD, 'Chill Mín', `${d.MonthWChillL}&deg;C`, d.MonthWChillLD);
+      html += cardPar('heat', '🔥', 'Calor / Aparente Mes', 'Heat Máx', `${d.MonthHeatIndexH}&deg;C`, d.MonthHeatIndexHD, 'Aparente', `${d.MonthAppTempH}&deg;C`, d.MonthAppTempHD);
+      html += cardPar('viento', '💨', 'Viento Máximo Mes', 'Racha', `${d.MonthGustH} km/h`, `${d.MonthGustHD} · ${d.MonthGustHT}`, 'Media / Rec.', `${d.MonthWindH} km/h`, `${d.MonthWindRunH} km`);
+      html += cardPar('presion', '◉', 'Presión Mes', 'Máx', `${d.MonthPressH}`, `${d.MonthPressHD}`, 'Mín', `${d.MonthPressL}`, `${d.MonthPressLD}`);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('lluvia', '☔', 'Lluvia Acumulada Mes', `${d.rmonth} <span class="unidad">mm</span>`, `Día máx: ${d.MonthDailyRainH} mm (${d.MonthDailyRainHD})`);
+      html += cardPar('lluvia', '🌧️', 'Intensidad Lluvia Mes', 'Máx 1h', `${d.MonthHourlyRainH} mm`, d.MonthHourlyRainHD, 'Rain Rate', `${d.MonthRainRateH} mm/h`, d.MonthRainRateHD);
+      html += cardPar('et-card', '📅', 'Días Secos / Lluvia Mes', 'Secos', `${d.MonthDryDays} días`, `Racha: ${d.MonthLongestDryPeriod}d`, 'Lluvia', `${d.MonthWetDays} días`, `Racha: ${d.MonthLongestWetPeriod}d`);
+      html += cardPar('solar', '🌡️', 'Amplitud Térmica Mes', 'Máxima', `${d.MonthHighDailyTempRange}&deg;C`, d.MonthHighDailyTempRangeD, 'Mínima', `${d.MonthLowDailyTempRange}&deg;C`, d.MonthLowDailyTempRangeD);
+      html += `</div>`;
+
+      // ==========================================
+      // 7. EXTREMOS DEL AÑO Y RÉCORDS HISTÓRICOS
+      // ==========================================
+      html += `<div class="seccion-titulo">Extremos del A&ntilde;o ${d.year || ''} y R&eacute;cords Hist&oacute;ricos</div>`;
+      html += `<div class="fila-grid">`;
+      html += cardPar('temp', '🏆', `Temperatura ${d.year}`, 'Máx Año', `${d.YearTempH}&deg;C`, `${d.YearTempHD} · ${d.YearTempHT}`, 'Mín Año', `${d.YearTempL}&deg;C`, `${d.YearTempLD} · ${d.YearTempLT}`);
+      html += cardPar('dir', '📊', `Extremos Diarios ${d.year}`, 'Mín +Alta', `${d.YearMinTempH}&deg;C`, d.YearMinTempHD, 'Máx +Baja', `${d.YearMaxTempL}&deg;C`, d.YearMaxTempLD);
+      html += cardPar('hum', '💧', `Humedad ${d.year}`, 'Máx Año', `${d.YearHumH}%`, d.YearHumHD, 'Mín Año', `${d.YearHumL}%`, d.YearHumLD);
+      html += cardPar('dew', '💧', `Punto de Rocío ${d.year}`, 'Máx Año', `${d.YearDewPointH}&deg;C`, d.YearDewPointHD, 'Mín Año', `${d.YearDewPointL}&deg;C`, d.YearDewPointLD);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardPar('chill', '❄️', `Frío Extremo ${d.year}`, 'Sens. Mín', `${d.YearFeelsLikeL}&deg;C`, d.YearFeelsLikeLD, 'Chill Mín', `${d.YearWChillL}&deg;C`, d.YearWChillLD);
+      html += cardPar('heat', '🔥', `Calor Extremo ${d.year}`, 'Sens. Máx', `${d.YearFeelsLikeH}&deg;C`, d.YearFeelsLikeHD, 'Heat Máx', `${d.YearHeatIndexH}&deg;C`, d.YearHeatIndexHD);
+      html += cardPar('viento', '💨', `Viento Máximo ${d.year}`, 'Racha Máx', `${d.YearGustH} km/h`, d.YearGustHD, 'Media Máx', `${d.YearWindH} km/h`, `Rec: ${d.YearWindRunH} km`);
+      html += cardPar('presion', '◉', `Presión ${d.year}`, 'Máx Año', `${d.YearPressH}`, d.YearPressHD, 'Mín Año', `${d.YearPressL}`, d.YearPressLD);
+      html += `</div>`;
+
+      html += `<div class="fila-grid">`;
+      html += cardSingle('lluvia', '☔', `Lluvia Anual ${d.year}`, `${d.ryear} <span class="unidad">mm</span>`, `Mes máx: ${d.YearMonthlyRainH} mm (${d.YearMonthlyRainHD})`);
+      html += cardPar('lluvia', '⛈️', 'Récords Lluvia Corta', 'Máx Día', `${d.YearDailyRainH} mm`, d.YearDailyRainHD, '24h / 1h', `${d.YearRain24HourH} / ${d.YearHourlyRainH} mm`, `Rate: ${d.YearRainRateH} mm/h`);
+      html += cardPar('et-card', '🌵', 'Rachas Seca / Húmeda', 'Seca Máx', `${d.YearLongestDryPeriod} días`, `Hasta ${d.YearLongestDryPeriodD}`, 'Húmeda Máx', `${d.YearLongestWetPeriod} días`, `Hasta ${d.YearLongestWetPeriodD}`);
+      html += cardPar('solar', '🌡️', 'Amplitud Térmica Año', 'Máxima', `${d.YearHighDailyTempRange}&deg;C`, d.YearHighDailyTempRangeD, 'Mínima', `${d.YearLowDailyTempRange}&deg;C`, d.YearLowDailyTempRangeD);
+      html += `</div>`;
+
+      // ==========================================
+      // 8. EXPLORADOR MES A MES (MONTHLYRECS)
+      // ==========================================
+      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const selectorPrevio = document.getElementById('select-mes');
+      const mesSeleccionado = selectorPrevio ? parseInt(selectorPrevio.value) : new Date().getMonth();
+
+      html += `<div class="seccion-titulo">Desglose Hist&oacute;rico Mes a Mes (${d.year || ''})</div>`;
+      html += `<div class="mes-selector-bar">
+                 <select id="select-mes" class="mes-select" onchange="renderMesDetalle(this.value)">
+                   ${meses.map((m, i) => `<option value="${i}" ${i === mesSeleccionado ? 'selected' : ''}>Ver datos de ${m} ${d.year || ''}</option>`).join('')}
+                 </select>
+               </div>`;
+      html += `<div id="contenedor-mes-detalle" style="display:flex; flex-direction:column; gap:15px;"></div>`;
+
+      document.getElementById('contenedor-principal').innerHTML = html;
+      window._meteoData = d;
+      renderMesDetalle(mesSeleccionado);
+    }
+
+    function renderMesDetalle(idx) {
+      const d = window._meteoData;
+      if (!d || !d.monthlyrecs) return;
+      const m = d.monthlyrecs;
+      const i = parseInt(idx);
+
+      let mHtml = `<div class="fila-grid">`;
+      mHtml += cardPar('temp', '🌡', 'Temperatura', 'Máx', `${m.hightemp[i]}&deg;C`, m.hightempT[i], 'Mín', `${m.lowtemp[i]}&deg;C`, m.lowtempT[i]);
+      mHtml += cardPar('dir', '📊', 'Extremos Diarios', 'Mín +Alta', `${m.highmintemp[i]}&deg;C`, m.highmintempT[i], 'Máx +Baja', `${m.lowmaxtemp[i]}&deg;C`, m.lowmaxtempT[i]);
+      mHtml += cardPar('hum', '💧', 'Humedad', 'Máx', `${m.highhum[i]}%`, m.highhumT[i], 'Mín', `${m.lowhum[i]}%`, m.lowhumT[i]);
+      mHtml += cardPar('dew', '💧', 'Punto de Rocío', 'Máx', `${m.highDP[i]}&deg;C`, m.highDPT[i], 'Mín', `${m.lowDP[i]}&deg;C`, m.lowDPT[i]);
+      mHtml += `</div>`;
+
+      mHtml += `<div class="fila-grid">`;
+      mHtml += cardPar('chill', '❄️', 'Sensación / Chill', 'Sens. Mín', `${m.lowfeelslike[i]}&deg;C`, m.lowfeelslikeT[i], 'Chill Mín', `${m.lowchill[i]}&deg;C`, m.lowchillT[i]);
+      mHtml += cardPar('heat', '🔥', 'Sens. Máx / Calor', 'Sens. Máx', `${m.highfeelslike[i]}&deg;C`, m.highfeelslikeT[i], 'Heat Máx', `${m.highheatindex[i]}&deg;C`, m.highheatindexT[i]);
+      mHtml += cardPar('lluvia', '☔', 'Precipitación Mes', 'Total Mes', `${m.monthlyrain[i]} mm`, `Días: ${m.wetDays[i]} lluvia / ${m.dryDays[i]} secos`, 'Máx 24h', `${m.rain24h[i]} mm`, `Rate: ${m.rainrate[i]} mm/h`);
+      mHtml += cardPar('viento', '💨', 'Viento y Presión', 'Racha Máx', `${m.highgust[i]} km/h`, m.highgustT[i], 'Presión', `${m.highpress[i]} / ${m.lowpress[i]}`, 'Máx / Mín hPa');
+      mHtml += `</div>`;
+
+      document.getElementById('contenedor-mes-detalle').innerHTML = mHtml;
+    }
+
+    async function cargarDatos() {
+      const syncEl = document.getElementById('sync-time');
+      try {
+        const res = await fetch(JSON_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        syncEl.innerText = data.update || '--';
+        document.getElementById('began-date').innerText = data.recordsbegandate || '--';
+        renderDashboard(data);
+      } catch (e) {
+        console.error("Error cargando Cumulus:", e);
+        if (syncEl) syncEl.innerText = "Error de sincronización (" + e.message + ")";
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', cargarDatos);
+    setInterval(cargarDatos, 60000);
+  </script>
+</body>
+</html>
