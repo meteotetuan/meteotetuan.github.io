@@ -141,7 +141,6 @@
     .chill { background-color: #70a1ff; }      /* Azul Hielo / Frío */
     .heat { background-color: #ff6b81; }       /* Rosa Intenso / Calor */
     .dew { background-color: #10ac84; }        /* Verde Gota / Rocío */
-    .et-card { background-color: #079992; }    /* Verde Azulado / Evapotranspiración */
 
     /* PALETA AIRE / AIRLINK DE TARJETAS */
     .aqi { background-color: #78e08f; color: #1e3d59; }  /* Verde Menta Suave */
@@ -283,37 +282,10 @@
         <p class="valor" id="current-rain-history" style="font-size: 1.25rem;">-- / -- <span class="unidad">mm</span></p>
       </div>
     </div>
-
-    <!-- FILA 5: EVAPOTRANSPIRACIÓN (ET) EN MM -->
-    <div class="fila-grid">
-      <div class="tarjeta et-card">
-        <div class="icono">🌱</div>
-        <h3>ET Hoy</h3>
-        <p class="valor" id="et-day">-- <span class="unidad">mm</span></p>
-      </div>
-
-      <div class="tarjeta et-card" style="background-color: #0a8780;">
-        <div class="icono">📆</div>
-        <h3>ET Mensual</h3>
-        <p class="valor" id="et-month">-- <span class="unidad">mm</span></p>
-      </div>
-
-      <div class="tarjeta et-card" style="background-color: #0c756f;">
-        <div class="icono">🗓️</div>
-        <h3>ET Anual</h3>
-        <p class="valor" id="et-year">-- <span class="unidad">mm</span></p>
-      </div>
-
-      <div class="tarjeta viento" style="background-color: #2f506b;">
-        <div class="icono">🌬️</div>
-        <h3>Racha (10 min)</h3>
-        <p class="valor" id="current-gust10">-- <span class="unidad">km/h</span></p>
-      </div>
-    </div>
-
+    
     <div class="seccion-titulo">Extremos de Hoy</div>
 
-    <!-- FILA 6: EXTREMOS BASE (TEMP, HUMEDAD, RACHA, PRESIÓN) -->
+    <!-- FILA 5: EXTREMOS BASE (TEMP, HUMEDAD, RACHA, PRESIÓN) -->
     <div class="fila-grid">
       <div class="tarjeta temp">
         <div class="icono">🌡</div>
@@ -374,7 +346,7 @@
       </div>
     </div>
 
-    <!-- FILA 7: EXTREMOS AVANZADOS (SENSACIÓN, CALOR, ROCÍO, SOLAR/UV) -->
+    <!-- FILA 6: EXTREMOS AVANZADOS (SENSACIÓN, CALOR, ROCÍO, SOLAR/UV) -->
     <div class="fila-grid">
       <div class="tarjeta chill">
         <div class="icono">❄️</div>
@@ -424,7 +396,8 @@
         </div>
       </div>
     </div>
-<div class="seccion-titulo">Detecci&oacute;n de Rayos (Ecowitt WH57)</div>
+
+    <div class="seccion-titulo">Detecci&oacute;n de Rayos (Ecowitt WH57)</div>
 
     <!-- FILA DE RAYOS Y TORMENTAS -->
     <div class="fila-grid">
@@ -453,7 +426,7 @@
       </div>
     </div>
 
-<div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>
+    <div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>
 
     <!-- FILA DE RIESGOS CALCULADOS -->
     <div class="fila-grid">
@@ -486,9 +459,9 @@
       </div>
     </div>
     
-<div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
+    <div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
 
-    <!-- FILA 8: ASTRONOMÍA LOCAL -->
+    <!-- FILA 7: ASTRONOMÍA LOCAL -->
     <div class="fila-grid">
       <div class="tarjeta" style="background-color: #e58e26;">
         <div class="icono">🌅</div>
@@ -518,7 +491,7 @@
     
   </div> <!-- CIERRE DEL DASHBOARD-GRID -->
   
-  <div class="center-wrapper">
+   <div class="center-wrapper">
     <div class="actualizado">&Uacute;ltima actualizaci&oacute;n: <span id="sync-time">--/--/---- --:--</span></div>
   </div>
   
@@ -607,9 +580,8 @@
         document.getElementById('current-pm25').innerHTML = `${d.PM25 !== null ? d.PM25.toFixed(1) : '--'}<span class="unidad">µg/m³</span>`;
         document.getElementById('current-pm10').innerHTML = `${d.PM10 !== null ? d.PM10.toFixed(1) : '--'}<span class="unidad">µg/m³</span>`;
         document.getElementById('current-rain-history').innerHTML = `${d.PREC_M ? d.PREC_M.toFixed(1) : '0.0'} / ${d.PREC_A ? d.PREC_A.toFixed(1) : '0.0'} <span class="unidad">mm</span>`;
-        document.getElementById('current-gust10').innerHTML = `${mphToKmh(d.V10)} <span class="unidad">km/h</span>`;
 
-     if (d.TS) {
+        if (d.TS) {
           const fObj = new Date(d.TS * 1000);
           document.getElementById('sync-time').innerText = fObj.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) + " a las " + fObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
         }
@@ -625,7 +597,8 @@
         console.error("Error en datos actuales:", error);
       }
     }
-    async function actualizarExtremosYET() {
+
+    async function actualizarExtremos() {
       try {
         const res = await fetch('https://meteotetuan.w5.lt/historicotetuan/weather_historic_proxy.php');
         if (!res.ok) throw new Error("Error al obtener históricos.");
@@ -666,18 +639,18 @@
         document.getElementById('ext-uv-max-h').innerText   = ext.uv_max_hora || '--:--';
 
       } catch (error) {
-        console.error("Error en extremos/ET:", error);
+        console.error("Error en extremos:", error);
       }
     }
-
     function refrescarTodo() {
       actualizarActuales();
-      actualizarExtremosYET();
+      actualizarExtremos();
     }
 
     document.addEventListener("DOMContentLoaded", refrescarTodo);
     setInterval(refrescarTodo, 150000);
- function actualizarAstronomia() {
+
+    function actualizarAstronomia() {
       const lat = 40.4605; // Tetuán, Madrid
       const lon = -3.6976;
       const now = new Date();
@@ -728,7 +701,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", actualizarAstronomia);    
- async function actualizarEcowitt() {
+
+    async function actualizarEcowitt() {
       try {
         const dom = "meteotetuan." + "w5.lt";
         const res = await fetch("https://" + dom + "/ecowitt_proxy.php");
@@ -758,7 +732,8 @@
 
     document.addEventListener("DOMContentLoaded", actualizarEcowitt);
     setInterval(actualizarEcowitt, 120000);  
-  function calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh) {
+
+    function calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh) {
       if (isNaN(tempC) || isNaN(hum) || isNaN(dewC)) return;
 
       // 1. RIESGO DE INCENDIO (Chandler Burning Index + Regla 30-30-30)
@@ -849,23 +824,6 @@
       }
       subCon.innerText = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
     }  
- async function actualizarETConsola() {
-      try {
-        const dom = "meteotetuan." + "w5.lt";
-        const res = await fetch("https://" + dom + "/et_consola_proxy.php");
-        if (!res.ok) throw new Error("Error al obtener ET de la consola.");
-        const et = await res.json();
-
-        if (et.et_diaria !== null)  document.getElementById('et-day').innerHTML   = `${et.et_diaria.toFixed(2)} <span class="unidad">mm</span>`;
-        if (et.et_mensual !== null) document.getElementById('et-month').innerHTML = `${et.et_mensual.toFixed(1)} <span class="unidad">mm</span>`;
-        if (et.et_anual !== null)   document.getElementById('et-year').innerHTML  = `${et.et_anual.toFixed(1)} <span class="unidad">mm</span>`;
-      } catch (error) {
-        console.error("Error en ET Consola:", error);
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", actualizarETConsola);
-    setInterval(actualizarETConsola, 900000);    
   </script>
 </body>
 </html>
