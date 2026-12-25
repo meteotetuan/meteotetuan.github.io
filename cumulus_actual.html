@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard MeteoTetu&aacute;n - Realtime &amp; Extremos</title>
+  <style>
+    /* DISEÑO VISUAL MATTE ELEGANTE - ESTÁTICO FIJO A 900PX */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f6f8;
+      margin: 0 auto;
+      padding: 15px;
+      color: #fff;
+      width: 900px;
+    }
+    
+    /* Contenedor estático */
+    .dashboard-grid {
+      width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Separador de sección discreto y elegante */
+    .seccion-titulo {
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 10px 0 -4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seccion-titulo::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #cbd5e0;
+    }
+
+    /* Configuración de 4 columnas perfectas para todas las filas */
+    .fila-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    /* Estilo Premium de Tarjeta */
+    .tarjeta {
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .icono {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+      opacity: 0.9;
+    }
+    
+    .tarjeta h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+    
+    .valor {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.15;
+    }
+    
+    .unidad {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      margin-left: 2px;
+    }
+
+    /* Sub-etiquetas para horas y pares Máx/Mín en extremos */
+    .extremo-par {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 2px;
+      gap: 6px;
+    }
+    .extremo-bloque {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .extremo-tag {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.75);
+      font-weight: 600;
+    }
+    .extremo-dato {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .extremo-hora {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.14);
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-top: 4px;
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    /* PALETA DE COLORES ORIGINALES AMPLIADA */
+    .temp { background-color: #4a69bd; }       /* Azul Jeans */
+    .hum { background-color: #60a3bc; }        /* Azul Pastel */
+    .viento { background-color: #3c6382; }     /* Azul Pizarra */
+    .dir { background-color: #6a89cc; }        /* Azul Lavanda */
+    
+    .presion { background-color: #38ada9; }    /* Turquesa Opaco */
+    .lluvia { background-color: #20b2aa; }     /* Verde Claro Marino */
+    .uv { background-color: #d4af37; }         /* Amarillo Oro Mate */
+    .solar { background-color: #fa983a; }      /* Naranja Ocre */
+
+    /* COLORES METEO AVANZADA DE SENSACIONES */
+    .chill { background-color: #70a1ff; }      /* Azul Hielo / Frío */
+    .heat { background-color: #ff6b81; }       /* Rosa Intenso / Calor */
+    .dew { background-color: #10ac84; }        /* Verde Gota / Rocío */
+    .et-card { background-color: #079992; }    /* Verde Azulado / Evapotranspiración */
+
+    /* PALETA AIRE / AIRLINK DE TARJETAS */
+    .aqi { background-color: #78e08f; color: #1e3d59; }  /* Verde Menta Suave */
+    .pm1 { background-color: #4da1a9; }        /* Turquesa Medio */
+    .pm25 { background-color: #348aa7; }       /* Azul Verdoso */
+    .pm10 { background-color: #22577a; }       /* Azul Profundo */
+    .aqi-desc { font-weight: 800; text-transform: uppercase; font-size: 1.5rem; margin: 0; }
+
+    /* Barra inferior de sincronización */
+    .actualizado {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4a5568;
+      font-weight: 600;
+      background: #edf2f7;
+      padding: 8px 25px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 18px auto 0 auto;
+      border: 1px solid #e2e8f0;
+    }
+    .center-wrapper {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="dashboard-grid">
+    
+    <div class="seccion-titulo">Condiciones Actuales</div>
+
+    <!-- FILA 1: METEO BASE -->
+    <div class="fila-grid">
+      <div class="tarjeta temp">
+        <div class="icono">🌡</div>
+        <h3>Temperatura actual</h3>
+        <p class="valor" id="current-temp">-- <span class="unidad">&deg;C</span></p>
+      </div>
+      
+      <div class="tarjeta hum">
+        <div class="icono">💧</div>
+        <h3>Humedad relativa</h3>
+        <p class="valor" id="current-hum">--<span class="unidad">%</span></p>
+      </div>
+      
+      <div class="tarjeta viento">
+        <div class="icono">💨</div>
+        <h3>Viento</h3>
+        <p class="valor" id="current-wind">--<span class="unidad">km/h</span></p>
+      </div>
+
+      <div class="tarjeta dir">
+        <div class="icono">🧭</div>
+        <h3>Direcci&oacute;n</h3>
+        <p class="valor" id="current-dir">--</p>
+      </div>
+    </div>
+    
+    <!-- FILA 2: METEO AVANZADA -->
+    <div class="fila-grid">
+      <div class="tarjeta presion">
+        <div class="icono">◉</div>
+        <h3>Presi&oacute;n atmosf&eacute;rica</h3>
+        <p class="valor" id="current-press">--<span class="unidad">hPa</span></p>
+      </div>
+
+      <div class="tarjeta lluvia">
+        <div class="icono">☔</div>
+        <h3>Lluvia hoy</h3>
+        <p class="valor" id="current-rain">--<span class="unidad">l/m2</span></p>
+      </div>
+
+      <div class="tarjeta uv">
+        <div class="icono">☀</div>
+        <h3>&Iacute;ndice UV</h3>
+        <p class="valor" id="current-uv">-- <span class="unidad">UVI</span></p>
+      </div>
+
+      <div class="tarjeta solar">
+        <div class="icono">☀</div>
+        <h3>Radiaci&oacute;n Solar</h3>
+        <p class="valor" id="current-solar">-- <span class="unidad">W/m2</span></p>
+      </div>
+    </div>
+
+    <!-- FILA 3: CONDICIONES TÉRMICAS AVANZADAS Y CALIDAD DEL AIRE AQI -->
+    <div class="fila-grid">
+      <div class="tarjeta chill">
+        <div class="icono">❄️</div>
+        <h3>Sensaci&oacute;n (Wind Chill)</h3>
+        <p class="valor" id="current-card-chill">--<span class="unidad">&deg;C</span></p>
+      </div>
+
+      <div class="tarjeta heat">
+        <div class="icono">🔥</div>
+        <h3>&Iacute;ndice Calor</h3>
+        <p class="valor" id="current-card-heat">--<span class="unidad">&deg;C</span></p>
+      </div>
+
+      <div class="tarjeta dew">
+        <div class="icono">💧</div>
+        <h3>Pto. Roc&iacute;o (Dew)</h3>
+        <p class="valor" id="current-card-dew">--<span class="unidad">&deg;C</span></p>
+      </div>
+
+      <div class="tarjeta aqi">
+        <div class="icono">🍃</div>
+        <h3 style="color: #1e3d59;">Calidad Aire (AQI)</h3>
+        <p class="aqi-desc" id="current-aqi">--</p>
+      </div>
+    </div>
+    
+    <!-- FILA 4: PARTÍCULAS CALIDAD DEL AIRE Y LLUVIA ACUMULADA -->
+    <div class="fila-grid">
+      <div class="tarjeta pm1">
+        <div class="icono">😷</div>
+        <h3>Part&iacute;culas PM1</h3>
+        <p class="valor" id="current-pm1">--<span class="unidad">µg/m³</span></p>
+      </div>
+
+      <div class="tarjeta pm25">
+        <div class="icono">😷</div>
+        <h3>Part&iacute;culas PM2.5</h3>
+        <p class="valor" id="current-pm25">--<span class="unidad">µg/m³</span></p>
+      </div>
+
+      <div class="tarjeta pm10">
+        <div class="icono">🌫️</div>
+        <h3>Part&iacute;culas PM10</h3>
+        <p class="valor" id="current-pm10">--<span class="unidad">µg/m³</span></p>
+      </div>
+
+      <div class="tarjeta lluvia" style="background-color: #05c46b;">
+        <div class="icono">📅</div>
+        <h3>Lluvia Mes / Año</h3>
+        <p class="valor" id="current-rain-history" style="font-size: 1.25rem;">-- / -- <span class="unidad">mm</span></p>
+      </div>
+    </div>
+
+    <!-- FILA 5: EVAPOTRANSPIRACIÓN (ET) EN MM -->
+    <div class="fila-grid">
+      <div class="tarjeta et-card">
+        <div class="icono">🌱</div>
+        <h3>ET Hoy</h3>
+        <p class="valor" id="et-day">-- <span class="unidad">mm</span></p>
+      </div>
+
+      <div class="tarjeta et-card" style="background-color: #0a8780;">
+        <div class="icono">📆</div>
+        <h3>ET Mensual</h3>
+        <p class="valor" id="et-month">-- <span class="unidad">mm</span></p>
+      </div>
+
+      <div class="tarjeta et-card" style="background-color: #0c756f;">
+        <div class="icono">🗓️</div>
+        <h3>ET Anual</h3>
+        <p class="valor" id="et-year">-- <span class="unidad">mm</span></p>
+      </div>
+
+      <div class="tarjeta viento" style="background-color: #2f506b;">
+        <div class="icono">🌬️</div>
+        <h3>Racha Actual</h3>
+        <p class="valor" id="current-gust10">-- <span class="unidad">km/h</span></p>
+      </div>
+    </div>
+
+    <div class="seccion-titulo">Extremos de Hoy</div>
+
+    <!-- FILA 6: EXTREMOS BASE (TEMP, HUMEDAD, RACHA, PRESIÓN) -->
+    <div class="fila-grid">
+      <div class="tarjeta temp">
+        <div class="icono">🌡</div>
+        <h3>Temperatura Hoy</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="ext-temp-max">--&deg;C</span>
+            <span class="extremo-hora" id="ext-temp-max-h">--:--</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="ext-temp-min">--&deg;C</span>
+            <span class="extremo-hora" id="ext-temp-min-h">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta hum">
+        <div class="icono">💧</div>
+        <h3>Humedad Hoy</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="ext-hum-max">--%</span>
+            <span class="extremo-hora" id="ext-hum-max-h">--:--</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="ext-hum-min">--%</span>
+            <span class="extremo-hora" id="ext-hum-min-h">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta viento">
+        <div class="icono">💨</div>
+        <h3>Racha M&aacute;xima Hoy</h3>
+        <p class="valor" style="font-size: 1.7rem;" id="ext-racha-max">-- <span class="unidad">km/h</span></p>
+        <div><span class="extremo-hora" id="ext-racha-max-h">--:--</span></div>
+      </div>
+
+      <div class="tarjeta presion">
+        <div class="icono">◉</div>
+        <h3>Presi&oacute;n Hoy</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="ext-press-max">----</span>
+            <span class="extremo-hora" id="ext-press-max-h">--:--</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="ext-press-min">----</span>
+            <span class="extremo-hora" id="ext-press-min-h">--:--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILA 7: EXTREMOS AVANZADOS (SENSACIÓN, CALOR, ROCÍO, SOLAR/UV) -->
+    <div class="fila-grid">
+      <div class="tarjeta chill">
+        <div class="icono">❄️</div>
+        <h3>Sensaci&oacute;n M&iacute;nima</h3>
+        <p class="valor" style="font-size: 1.7rem;" id="ext-chill-min">-- <span class="unidad">&deg;C</span></p>
+        <div><span class="extremo-hora" id="ext-chill-min-h">--:--</span></div>
+      </div>
+
+      <div class="tarjeta heat">
+        <div class="icono">🔥</div>
+        <h3>&Iacute;ndice Calor M&aacute;x.</h3>
+        <p class="valor" style="font-size: 1.7rem;" id="ext-heat-max">-- <span class="unidad">&deg;C</span></p>
+        <div><span class="extremo-hora" id="ext-heat-max-h">--:--</span></div>
+      </div>
+
+      <div class="tarjeta dew">
+        <div class="icono">💧</div>
+        <h3>Pto. Roc&iacute;o Hoy</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&aacute;x</span>
+            <span class="extremo-dato" id="ext-dew-max">--&deg;C</span>
+            <span class="extremo-hora" id="ext-dew-max-h">--:--</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">M&iacute;n</span>
+            <span class="extremo-dato" id="ext-dew-min">--&deg;C</span>
+            <span class="extremo-hora" id="ext-dew-min-h">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta solar">
+        <div class="icono">☀</div>
+        <h3>Sol / UV M&aacute;ximo</h3>
+        <div class="extremo-par">
+          <div class="extremo-bloque">
+            <span class="extremo-tag">Solar</span>
+            <span class="extremo-dato" id="ext-solar-max">-- <span style="font-size:0.7rem;">W</span></span>
+            <span class="extremo-hora" id="ext-solar-max-h">--:--</span>
+          </div>
+          <div class="extremo-bloque">
+            <span class="extremo-tag">UV</span>
+            <span class="extremo-dato" id="ext-uv-max">--</span>
+            <span class="extremo-hora" id="ext-uv-max-h">--:--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>
+
+    <!-- FILA DE RIESGOS CALCULADOS -->
+    <div class="fila-grid">
+      <div class="tarjeta" id="card-riesgo-incendio" style="background-color: #2ecc71;">
+        <div class="icono">🔥</div>
+        <h3>Riesgo de Incendio</h3>
+        <p class="valor" id="val-riesgo-incendio" style="font-size: 1.4rem;">Bajo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-incendio">Regla 30-30-30 / CBI</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-riesgo-helada" style="background-color: #2ecc71;">
+        <div class="icono">🥶</div>
+        <h3>Riesgo de Helada</h3>
+        <p class="valor" id="val-riesgo-helada" style="font-size: 1.4rem;">Nulo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-helada">T&ordf; y Roc&iacute;o</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-riesgo-niebla" style="background-color: #2ecc71;">
+        <div class="icono">🌫️</div>
+        <h3>Riesgo de Niebla</h3>
+        <p class="valor" id="val-riesgo-niebla" style="font-size: 1.4rem;">Bajo</p>
+        <div><span class="extremo-hora" id="sub-riesgo-niebla">Dif. Roc&iacute;o: -- &deg;C</span></div>
+      </div>
+
+      <div class="tarjeta" id="card-confort-termico" style="background-color: #3498db;">
+        <div class="icono">🌡️</div>
+        <h3>Confort T&eacute;rmico</h3>
+        <p class="valor" id="val-confort-termico" style="font-size: 1.4rem;">--</p>
+        <div><span class="extremo-hora" id="sub-confort-termico">Tetu&aacute;n (Madrid)</span></div>
+      </div>
+    </div>
+    
+    <div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
+
+    <!-- FILA 8: ASTRONOMÍA LOCAL -->
+    <div class="fila-grid">
+      <div class="tarjeta" style="background-color: #e58e26;">
+        <div class="icono">🌅</div>
+        <h3>Amanecer</h3>
+        <p class="valor" id="astro-sunrise">--:--</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #b71540;">
+        <div class="icono">🌇</div>
+        <h3>Atardecer</h3>
+        <p class="valor" id="astro-sunset">--:--</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #1e3799;">
+        <div class="icono">☀️</div>
+        <h3>Duraci&oacute;n del D&iacute;a</h3>
+        <p class="valor" id="astro-daylight" style="font-size: 1.75rem;">--h --m</p>
+      </div>
+
+      <div class="tarjeta" style="background-color: #2f3640;">
+        <div class="icono" id="astro-moon-icon">🌕</div>
+        <h3>Fase Lunar</h3>
+        <p class="valor" id="astro-moon-text" style="font-size: 1.25rem;">--</p>
+        <div><span class="extremo-hora" id="astro-moon-illum">Iluminaci&oacute;n: --%</span></div>
+      </div>
+    </div>
+    
+  </div> <!-- CIERRE DEL DASHBOARD-GRID -->
+  
+  <div class="center-wrapper">
+    <div class="actualizado">&Uacute;ltima actualizaci&oacute;n: <span id="sync-time">--/--/---- --:--</span></div>
+  </div>
+  
+  <script>
+	  
+	   // Convierte cadenas numéricas de Cumulus con coma decimal ("5,7") a float JS
+    function parseCumulusNum(val) {
+      if (val === null || val === undefined || val === '-' || val === '') return null;
+      const num = parseFloat(String(val).replace(',', '.'));
+      return isNaN(num) ? null : num;
+    }
+
+    function fmtNum(val, decimals = 1, fallback = '--') {
+      const n = parseCumulusNum(val);
+      return n !== null ? n.toFixed(decimals) : fallback;
+    }
+
+    // Traducción de fases lunares de Cumulus
+    function traducirFaseLunar(phaseEn) {
+      const mapa = {
+        "New Moon":        { texto: "Luna Nueva",       icono: "🌑" },
+        "Waxing Crescent": { texto: "Creciente",        icono: "🌒" },
+        "First Quarter":   { texto: "Cuarto Creciente", icono: "🌓" },
+        "Waxing Gibbous":  { texto: "Gibosa Creciente", icono: "🌔" },
+        "Full Moon":       { texto: "Luna Llena",       icono: "🌕" },
+        "Waning Gibbous":  { texto: "Gibosa Menguante", icono: "🌖" },
+        "Last Quarter":    { texto: "Cuarto Menguante", icono: "🌗" },
+        "Third Quarter":   { texto: "Cuarto Menguante", icono: "🌗" },
+        "Waning Crescent": { texto: "Menguante",        icono: "🌘" }
+      };
+      return mapa[phaseEn] || { texto: phaseEn || "--", icono: "🌕" };
+    }
+
+    async function actualizarDatosCumulus() {
+      try {
+        const respuesta = await fetch('https://meteotetuan.w5.lt/cumulus_proxy.php' + Date.now());
+        if (!respuesta.ok) throw new Error("Error al obtener datos de Cumulus.");
+        const c = await respuesta.json();
+
+        // --- CONDICIONES ACTUALES ---
+        const tempC   = parseCumulusNum(c.temp);
+        const hum     = parseCumulusNum(c.hum);
+        const windKmh = parseCumulusNum(c.wspeed);
+        const gustKmh = parseCumulusNum(c.wgust);
+        const dewC    = parseCumulusNum(c.dew);
+
+        document.getElementById('current-temp').innerHTML  = `${fmtNum(c.temp, 1)} <span class="unidad">&deg;C</span>`;
+        document.getElementById('current-hum').innerHTML   = `${fmtNum(c.hum, 0)}<span class="unidad">%</span>`;
+        document.getElementById('current-wind').innerHTML  = `${fmtNum(c.wspeed, 0)} <span class="unidad">km/h</span>`;
+        document.getElementById('current-dir').innerText   = c.wdir || '--';
+
+        document.getElementById('current-press').innerHTML = `${fmtNum(c.press, 1, '----')}<span class="unidad">hPa</span>`;
+        document.getElementById('current-rain').innerHTML  = `${fmtNum(c.rfall, 1, '0.0')}<span class="unidad">l/m2</span>`;
+        document.getElementById('current-uv').innerHTML    = `${fmtNum(c.UV, 1, '0.0')} <span class="unidad">UVI</span>`;
+        document.getElementById('current-solar').innerHTML = `${fmtNum(c.SolarRad, 0, '0')} <span class="unidad">W/m2</span>`;
+
+        document.getElementById('current-card-chill').innerHTML = `${fmtNum(c.wchill, 1)} <span class="unidad">&deg;C</span>`;
+        document.getElementById('current-card-heat').innerHTML  = `${fmtNum(c.heatindex, 1)} <span class="unidad">&deg;C</span>`;
+        document.getElementById('current-card-dew').innerHTML   = `${fmtNum(c.dew, 1)} <span class="unidad">&deg;C</span>`;
+
+        // Calidad del aire (si existe en el JSON; si no, muestra '--')
+        document.getElementById('current-aqi').innerText   = c.aqi_desc || '--';
+        document.getElementById('current-pm1').innerHTML   = `${fmtNum(c.pm1, 1)}<span class="unidad">µg/m³</span>`;
+        document.getElementById('current-pm25').innerHTML  = `${fmtNum(c.pm25, 1)}<span class="unidad">µg/m³</span>`;
+        document.getElementById('current-pm10').innerHTML  = `${fmtNum(c.pm10, 1)}<span class="unidad">µg/m³</span>`;
+
+        // Lluvia mensual y anual
+        document.getElementById('current-rain-history').innerHTML = `${fmtNum(c.rmonth, 1, '0.0')} / ${fmtNum(c.ryear, 1, '0.0')} <span class="unidad">mm</span>`;
+
+        // Evapotranspiración y Racha actual
+        document.getElementById('et-day').innerHTML        = `${fmtNum(c.ET, 2)} <span class="unidad">mm</span>`;
+        document.getElementById('et-month').innerHTML      = `${fmtNum(c.ETmonth, 1)} <span class="unidad">mm</span>`;
+        document.getElementById('et-year').innerHTML       = `${fmtNum(c.ETyear, 1)} <span class="unidad">mm</span>`;
+        document.getElementById('current-gust10').innerHTML= `${fmtNum(c.wgust, 0)} <span class="unidad">km/h</span>`;
+        
+        // --- EXTREMOS DE HOY ---
+        document.getElementById('ext-temp-max').innerHTML   = `${fmtNum(c.tempTH, 1)}&deg;C`;
+        document.getElementById('ext-temp-max-h').innerText = c.TtempTH || '--:--';
+        document.getElementById('ext-temp-min').innerHTML   = `${fmtNum(c.tempTL, 1)}&deg;C`;
+        document.getElementById('ext-temp-min-h').innerText = c.TtempTL || '--:--';
+
+        document.getElementById('ext-hum-max').innerHTML    = `${fmtNum(c.humTH, 0)}%`;
+        document.getElementById('ext-hum-max-h').innerText  = c.ThumTH || '--:--';
+        document.getElementById('ext-hum-min').innerHTML    = `${fmtNum(c.humTL, 0)}%`;
+        document.getElementById('ext-hum-min-h').innerText  = c.ThumTL || '--:--';
+
+        document.getElementById('ext-racha-max').innerHTML  = `${fmtNum(c.wgustTM, 0)} <span class="unidad">km/h</span>`;
+        document.getElementById('ext-racha-max-h').innerText= c.TwgustTM || '--:--';
+
+        document.getElementById('ext-press-max').innerText  = fmtNum(c.pressTH, 1, '----');
+        document.getElementById('ext-press-max-h').innerText= c.TpressTH || '--:--';
+        document.getElementById('ext-press-min').innerText  = fmtNum(c.pressTL, 1, '----');
+        document.getElementById('ext-press-min-h').innerText= c.TpressTL || '--:--';
+
+        document.getElementById('ext-chill-min').innerHTML  = `${fmtNum(c.wchillTL, 1)} <span class="unidad">&deg;C</span>`;
+        document.getElementById('ext-chill-min-h').innerText= c.TwchillTL || '--:--';
+
+        document.getElementById('ext-heat-max').innerHTML   = `${fmtNum(c.heatindexTH, 1)} <span class="unidad">&deg;C</span>`;
+        document.getElementById('ext-heat-max-h').innerText = c.TheatindexTH || '--:--';
+
+        // Punto de rocío extremo (usa diario si existe o mensual como respaldo)
+        document.getElementById('ext-dew-max').innerHTML    = `${fmtNum(c.dewpointTH ?? c.MonthDewPointH, 1)}&deg;C`;
+        document.getElementById('ext-dew-max-h').innerText  = c.TdewpointTH || c.MonthDewPointHT || '--:--';
+        document.getElementById('ext-dew-min').innerHTML    = `${fmtNum(c.dewpointTL ?? c.MonthDewPointL, 1)}&deg;C`;
+        document.getElementById('ext-dew-min-h').innerText  = c.TdewpointTL || c.MonthDewPointLT || '--:--';
+
+        document.getElementById('ext-solar-max').innerHTML  = `${fmtNum(c.solarTH, 0)} <span style="font-size:0.7rem;">W</span>`;
+        document.getElementById('ext-solar-max-h').innerText= c.TsolarTH || '--:--';
+        document.getElementById('ext-uv-max').innerText     = fmtNum(c.UVTH, 1);
+        document.getElementById('ext-uv-max-h').innerText   = c.TUVTH || '--:--';
+
+        // --- ASTRONOMÍA DESDE CUMULUS ---
+        document.getElementById('astro-sunrise').innerText  = c.sunrise || '--:--';
+        document.getElementById('astro-sunset').innerText   = c.sunset || '--:--';
+        if (c.daylength && c.daylength.includes(':')) {
+          const [dh, dm] = c.daylength.split(':');
+          document.getElementById('astro-daylight').innerText = `${dh}h ${dm}m`;
+        } else {
+          document.getElementById('astro-daylight').innerText = c.daylength || '--h --m';
+        }
+
+        const luna = traducirFaseLunar(c.moonphase);
+        document.getElementById('astro-moon-icon').innerText  = luna.icono;
+        document.getElementById('astro-moon-text').innerText  = luna.texto;
+        document.getElementById('astro-moon-illum').innerText = `Iluminación: ${c.MoonPercentAbs ?? '--'}%`;
+
+        // --- HORA DE ACTUALIZACIÓN ---
+        if (c.update) {
+          const partes = c.update.split(' ');
+          const fecha = partes[0] || '';
+          const hora = partes[1] ? partes[1].slice(0, 5) : '';
+          document.getElementById('sync-time').innerText = `${fecha} a las ${hora}`;
+        }
+
+        // --- ÍNDICES DE RIESGO ---
+        calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh);
+
+      } catch (error) {
+        console.error("Error al procesar datos de Cumulus:", error);
+      }
+    }
+
+    function calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh) {
+      if (tempC === null || hum === null || dewC === null) return;
+
+      // 1. RIESGO DE INCENDIO (Chandler Burning Index + Regla 30-30-30)
+      const cbi = (((110 - 1.373 * hum) - 0.54 * (10.20 - tempC)) * (124 * Math.pow(10, -0.0142 * hum))) / 60;
+      const cardInc = document.getElementById('card-riesgo-incendio');
+      const valInc  = document.getElementById('val-riesgo-incendio');
+      const subInc  = document.getElementById('sub-riesgo-incendio');
+
+      if ((tempC >= 30 && hum <= 30 && (gustKmh >= 30 || windKmh >= 30)) || cbi >= 90) {
+        valInc.innerText = "Extremo";
+        cardInc.style.backgroundColor = "#c0392b";
+      } else if (cbi >= 75) {
+        valInc.innerText = "Muy Alto";
+        cardInc.style.backgroundColor = "#e74c3c";
+      } else if (cbi >= 50) {
+        valInc.innerText = "Alto";
+        cardInc.style.backgroundColor = "#e67e22";
+      } else if (cbi >= 30) {
+        valInc.innerText = "Moderado";
+        cardInc.style.backgroundColor = "#f1c40f";
+      } else {
+        valInc.innerText = "Bajo";
+        cardInc.style.backgroundColor = "#27ae60";
+      }
+      subInc.innerText = `Índice CBI: ${Math.max(0, cbi).toFixed(0)}`;
+
+      // 2. RIESGO DE HELADA
+      const cardHel = document.getElementById('card-riesgo-helada');
+      const valHel  = document.getElementById('val-riesgo-helada');
+      const subHel  = document.getElementById('sub-riesgo-helada');
+
+      if (tempC <= 0.5) {
+        valHel.innerText = "Helada Activa";
+        cardHel.style.backgroundColor = "#2980b9";
+        subHel.innerText = `Temp: ${tempC.toFixed(1)} °C`;
+      } else if (tempC <= 3.0 && dewC <= 1.0 && windKmh <= 12) {
+        valHel.innerText = "Alto (Nocturno)";
+        cardHel.style.backgroundColor = "#3498db";
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      } else if (tempC <= 5.5 && dewC <= 2.0) {
+        valHel.innerText = "Moderado";
+        cardHel.style.backgroundColor = "#00a8ff";
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      } else {
+        valHel.innerText = "Nulo";
+        cardHel.style.backgroundColor = "#27ae60";
+        subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+      }
+
+      // 3. RIESGO DE NIEBLA (Diferencia Temperatura - Punto de Rocío)
+      const spread = tempC - dewC;
+      const cardNie = document.getElementById('card-riesgo-niebla');
+      const valNie  = document.getElementById('val-riesgo-niebla');
+      const subNie  = document.getElementById('sub-riesgo-niebla');
+
+      if (spread <= 1.5 && hum >= 92 && windKmh <= 15) {
+        valNie.innerText = "Alto / Niebla";
+        cardNie.style.backgroundColor = "#7f8fa6";
+      } else if (spread <= 2.8 && hum >= 85) {
+        valNie.innerText = "Moderado / Bruma";
+        cardNie.style.backgroundColor = "#718093";
+      } else {
+        valNie.innerText = "Bajo";
+        cardNie.style.backgroundColor = "#27ae60";
+      }
+      subNie.innerText = `Dif. Rocío: ${spread.toFixed(1)} °C`;
+
+      // 4. CONFORT TÉRMICO GENERAL
+      const cardCon = document.getElementById('card-confort-termico');
+      const valCon  = document.getElementById('val-confort-termico');
+      const subCon  = document.getElementById('sub-confort-termico');
+
+      if (tempC < 5) {
+        valCon.innerText = "Muy Frío";
+        cardCon.style.backgroundColor = "#273c75";
+      } else if (tempC < 13) {
+        valCon.innerText = "Fresco / Frío";
+        cardCon.style.backgroundColor = "#487eb0";
+      } else if (tempC <= 25) {
+        valCon.innerText = "Confortable";
+        cardCon.style.backgroundColor = "#27ae60";
+      } else if (tempC <= 31) {
+        valCon.innerText = "Cálido";
+        cardCon.style.backgroundColor = "#e67e22";
+      } else {
+        valCon.innerText = "Calor Intenso";
+        cardCon.style.backgroundColor = "#c0392b";
+      }
+      subCon.innerText = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
+    }
+
+    document.addEventListener("DOMContentLoaded", actualizarDatosCumulus);
+    setInterval(actualizarDatosCumulus, 150000);
+  </script>
+</body>
+</html>
