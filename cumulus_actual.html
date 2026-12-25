@@ -525,7 +525,8 @@
 
     async function actualizarDatosCumulus() {
       try {
-		  const respuesta = await fetch('https://meteotetuan.w5.lt/cumulus_proxy.php' + Date.now());
+const dom = "meteotetuan." + "w5.lt";
+const respuesta = await fetch("https://" + dom + "/cumulus_proxy.php");		  
         if (!respuesta.ok) throw new Error("Error al obtener datos de Cumulus.");
         const c = await respuesta.json();
 
