@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeteoTetuán - Estación Meteorológica Madrid-Tetuán</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            color: #222222;
+            line-height: 1.5;
+        }
+
+        .web {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 10px 10px;
+        }
+
+        header img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        nav.menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 0 25px;
+            border-bottom: 1px solid #e6ebf1;
+            margin-bottom: 30px;
+        }
+
+        nav.menu a {
+            text-decoration: none;
+            background: #245b8a;
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        nav.menu a:hover {
+            background: #1b466b;
+            transform: translateY(-1px);
+        }
+
+        section {
+            margin-bottom: 45px;
+        }
+
+        h2 {
+            color: #245b8a;
+            font-size: 22px;
+            text-align: center;
+            margin: 0 0 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        h3 {
+            color: #1f4e78;
+            font-size: 17px;
+            margin: 0 0 12px;
+        }
+
+        .subtitulo-seccion {
+            text-align: center;
+            color: #555555;
+            font-size: 14px;
+            margin: -10px 0 20px;
+        }
+
+
+        .dashboard-grid {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #f5f6f8;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .seccion-titulo {
+            color: #4a5568;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 8px 0 -2px 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .seccion-titulo::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #cbd5e0;
+        }
+
+        .fila-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .tarjeta {
+            border-radius: 16px;
+            padding: 18px 12px;
+            text-align: center;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .icono {
+            font-size: 1.45rem;
+            margin-bottom: 4px;
+            opacity: 0.92;
+        }
+
+        .tarjeta h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.85);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 600;
+        }
+
+        .valor {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .unidad {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.88);
+            margin-left: 2px;
+        }
+
+        .extremo-par {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 2px;
+            gap: 6px;
+        }
+
+        .extremo-bloque {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .extremo-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+        }
+
+        .extremo-dato {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .extremo-hora {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(0, 0, 0, 0.16);
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-top: 4px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .temp    { background-color: #4a69bd; }
+        .hum     { background-color: #60a3bc; }
+        .viento  { background-color: #3c6382; }
+        .dir     { background-color: #6a89cc; }
+        .presion { background-color: #38ada9; }
+        .lluvia  { background-color: #20b2aa; }
+        .uv      { background-color: #d4af37; }
+        .solar   { background-color: #fa983a; }
+        .chill   { background-color: #70a1ff; }
+        .heat    { background-color: #ff6b81; }
+        .dew     { background-color: #10ac84; }
+        .aqi     { background-color: #78e08f; color: #1e3d59; }
+        .aqi h3, .aqi .unidad { color: #1e3d59; }
+        .pm1     { background-color: #4da1a9; }
+        .pm25    { background-color: #348aa7; }
+        .pm10    { background-color: #22577a; }
+        .aqi-desc { font-weight: 800; text-transform: uppercase; font-size: 1.4rem; margin: 0; }
+
+        .center-wrapper {
+            text-align: center;
+        }
+
+        .actualizado {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #4a5568;
+            font-weight: 600;
+            background: #edf2f7;
+            padding: 8px 22px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 14px auto 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .caja-widget {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .caja-widget iframe {
+            width: 100%;
+            border: 0;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .enlace-boton-centro {
+            text-align: center;
+            margin: 18px 0 10px;
+        }
+
+        .btn-destacado {
+            display: inline-block;
+            background: #245b8a;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 11px 22px;
+            border-radius: 25px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-destacado:hover {
+            background: #1b466b;
+        }
+
+        .grid-visuales {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .tarjeta-visual {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .tarjeta-visual.ancho-completo {
+            grid-column: 1 / -1;
+        }
+
+        .tarjeta-visual img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .tarjeta-visual p {
+            margin: 10px 0 0;
+            font-size: 13px;
+            color: #555555;
+        }
+
+        .archivo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .archivo-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .archivo-card h4 {
+            margin: 0 0 10px;
+            color: #245b8a;
+            font-size: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+
+        .archivo-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .archivo-card li {
+            margin-bottom: 6px;
+            font-size: 13.5px;
+        }
+
+        .archivo-card a {
+            color: #1f4e78;
+            text-decoration: none;
+        }
+
+        .archivo-card a:hover {
+            text-decoration: underline;
+        }
+
+        .texto-estacion {
+            font-size: 15px;
+            color: #333333;
+            text-align: justify;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .galeria a {
+            display: block;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            aspect-ratio: 4 / 3;
+        }
+
+        .galeria img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.25s ease;
+        }
+
+        .galeria a:hover img {
+            transform: scale(1.06);
+        }
+
+        .redes-meteo {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 14px;
+        }
+
+        .redes-meteo a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-decoration: none;
+            color: #245b8a;
+            font-size: 13px;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .redes-meteo a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.07);
+        }
+
+        .redes-meteo img {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .enlaces {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grupo {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .grupo h3 {
+            border-bottom: 2px solid #245b8a;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .grupo ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .grupo li {
+            margin-bottom: 8px;
+            font-size: 13.5px;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .grupo li::before {
+            content: "•";
+            color: #245b8a;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .grupo a {
+            color: #222222;
+            text-decoration: none;
+        }
+
+        .grupo a:hover {
+            color: #245b8a;
+            text-decoration: underline;
+        }
+
+        .facebook-bloque {
+            max-width: 540px;
+            margin: 0 auto 40px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        footer {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #333333;
+            margin-bottom: 25px;
+        }
+
+        footer a {
+            color: #245b8a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .pie-bloque {
+            text-align: center;
+            color: #555555;
+            font-size: 12px;
+            padding-bottom: 30px;
+        }
+
+        .pie-nota-version {
+            color: #245b8a;
+            font-size: 11px;
+        }
+
+        .pie-nota-auto {
+            color: #777777;
+            font-size: 11px;
+        }
+
+        .pie-fila-logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin: 14px 0 24px;
+        }
+
+        .pie-fila-logos img {
+            display: inline-block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .pie-widgets {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .pie-widgets iframe {
+            max-width: 100%;
+        }
+
+        @media (max-width: 850px) {
+            .fila-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .enlaces, .grid-visuales {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .web {
+                padding: 0 12px;
+            }
+            h2 {
+                font-size: 19px;
+            }
+            nav.menu a {
+                font-size: 13px;
+                padding: 8px 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .fila-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://facebook.net"></script>
+
+<div class="web">
+
+    <header>
+        <img src="images/cabecera.jpg" alt="MeteoTetuán - Estación Meteorológica Madrid-Tetuán">
+    </header>
+
+    <nav class="menu">
+        <a href="#condiciones">Tiempo actual</a>
+        <a href="#prevision">Previsión</a>
+        <a href="#webcam">Webcam y Radar</a>
+        <a href="#archivo">Archivo climático</a>
+        <a href="#estacion">La estación</a>
+        <a href="#redes">Redes meteo</a>
+        <a href="#enlaces">Enlaces útiles</a>
+    </nav>
+
+    <!-- =========================================================
+         TIEMPO ACTUAL (DASHBOARD INTEGRADO)
+    ========================================================== -->
+    <section id="condiciones">
+        <h2>Condiciones meteorológicas actuales en Madrid-Tetuán</h2>
+
+        <div class="dashboard-grid">
+            <div class="seccion-titulo">Condiciones Actuales</div>
+
+            <!-- FILA 1: METEO BASE -->
+            <div class="fila-grid">
+                <div class="tarjeta temp">
+                    <div class="icono">🌡</div>
+                    <h3>Temperatura actual</h3>
+                    <p class="valor" id="current-temp">-- <span class="unidad">&deg;C</span></p>
+                </div>
+
+                <div class="tarjeta hum">
+                    <div class="icono">💧</div>
+                    <h3>Humedad relativa</h3>
+                    <p class="valor" id="current-hum">--<span class="unidad">%</span></p>
+                </div>
+
+                <div class="tarjeta viento">
+                    <div class="icono">💨</div>
+                    <h3>Viento</h3>
+                    <p class="valor" id="current-wind">--<span class="unidad">km/h</span></p>
+                </div>
+
+                <div class="tarjeta dir">
+                    <div class="icono">🧭</div>
+                    <h3>Direcci&oacute;n</h3>
+                    <p class="valor" id="current-dir">--</p>
+                </div>
+            </div>
+
+            <!-- FILA 2: METEO AVANZADA -->
+            <div class="fila-grid">
+                <div class="tarjeta presion">
+                    <div class="icono">◉</div>
+                    <h3>Presi&oacute;n atmosf&eacute;rica</h3>
+                    <p class="valor" id="current-press">--<span class="unidad">hPa</span></p>
+                </div>
+
+                <div class="tarjeta lluvia">
+                    <div class="icono">☔</div>
+                    <h3>Lluvia hoy</h3>
+                    <p class="valor" id="current-rain">--<span class="unidad">mm</span></p>
+                </div>
+
+                <div class="tarjeta uv">
+                    <div class="icono">☀</div>
+                    <h3>&Iacute;ndice UV</h3>
+                    <p class="valor" id="current-uv">-- <span class="unidad">UVI</span></p>
+                </div>
+
+                <div class="tarjeta solar">
+                    <div class="icono">☀</div>
+                    <h3>Radiaci&oacute;n Solar</h3>
+                    <p class="valor" id="current-solar">-- <span class="unidad">W/m&sup2;</span></p>
+                </div>
+            </div>
+
+            <!-- FILA 3: CONDICIONES TÉRMICAS AVANZADAS Y CALIDAD DEL AIRE AQI -->
+            <div class="fila-grid">
+                <div class="tarjeta chill">
+                    <div class="icono">❄️</div>
+                    <h3>Sensaci&oacute;n (Wind Chill)</h3>
+                    <p class="valor" id="current-card-chill">--<span class="unidad">&deg;C</span></p>
+                </div>
+
+                <div class="tarjeta heat">
+                    <div class="icono">🔥</div>
+                    <h3>&Iacute;ndice Calor</h3>
+                    <p class="valor" id="current-card-heat">--<span class="unidad">&deg;C</span></p>
+                </div>
+
+                <div class="tarjeta dew">
+                    <div class="icono">💧</div>
+                    <h3>Pto. Roc&iacute;o (Dew)</h3>
+                    <p class="valor" id="current-card-dew">--<span class="unidad">&deg;C</span></p>
+                </div>
+
+                <div class="tarjeta aqi">
+                    <div class="icono">🍃</div>
+                    <h3>Calidad Aire (AQI)</h3>
+                    <p class="aqi-desc" id="current-aqi">--</p>
+                </div>
+            </div>
+
+            <!-- FILA 4: PARTÍCULAS CALIDAD DEL AIRE Y LLUVIA ACUMULADA -->
+            <div class="fila-grid">
+                <div class="tarjeta pm1">
+                    <div class="icono">😷</div>
+                    <h3>Part&iacute;culas PM1</h3>
+                    <p class="valor" id="current-pm1">--<span class="unidad">&micro;g/m&sup3;</span></p>
+                </div>
+
+                <div class="tarjeta pm25">
+                    <div class="icono">😷</div>
+                    <h3>Part&iacute;culas PM2.5</h3>
+                    <p class="valor" id="current-pm25">--<span class="unidad">&micro;g/m&sup3;</span></p>
+                </div>
+
+                <div class="tarjeta pm10">
+                    <div class="icono">🌫️</div>
+                    <h3>Part&iacute;culas PM10</h3>
+                    <p class="valor" id="current-pm10">--<span class="unidad">&micro;g/m&sup3;</span></p>
+                </div>
+
+                <div class="tarjeta lluvia" style="background-color: #05c46b;">
+                    <div class="icono">📅</div>
+                    <h3>Lluvia Mes / Año</h3>
+                    <p class="valor" id="current-rain-history" style="font-size: 1.25rem;">-- / -- <span class="unidad">mm</span></p>
+                </div>
+            </div>
+
+            <div class="seccion-titulo">Extremos de Hoy</div>
+
+            <!-- FILA 5: EXTREMOS BASE -->
+            <div class="fila-grid">
+                <div class="tarjeta temp">
+                    <div class="icono">🌡</div>
+                    <h3>Temperatura Hoy</h3>
+                    <div class="extremo-par">
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&aacute;x</span>
+                            <span class="extremo-dato" id="ext-temp-max">--&deg;C</span>
+                            <span class="extremo-hora" id="ext-temp-max-h">--:--</span>
+                        </div>
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&iacute;n</span>
+                            <span class="extremo-dato" id="ext-temp-min">--&deg;C</span>
+                            <span class="extremo-hora" id="ext-temp-min-h">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tarjeta hum">
+                    <div class="icono">💧</div>
+                    <h3>Humedad Hoy</h3>
+                    <div class="extremo-par">
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&aacute;x</span>
+                            <span class="extremo-dato" id="ext-hum-max">--%</span>
+                            <span class="extremo-hora" id="ext-hum-max-h">--:--</span>
+                        </div>
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&iacute;n</span>
+                            <span class="extremo-dato" id="ext-hum-min">--%</span>
+                            <span class="extremo-hora" id="ext-hum-min-h">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tarjeta viento">
+                    <div class="icono">💨</div>
+                    <h3>Racha M&aacute;xima Hoy</h3>
+                    <p class="valor" style="font-size: 1.7rem;" id="ext-racha-max">-- <span class="unidad">km/h</span></p>
+                    <div><span class="extremo-hora" id="ext-racha-max-h">--:--</span></div>
+                </div>
+
+                <div class="tarjeta presion">
+                    <div class="icono">◉</div>
+                    <h3>Presi&oacute;n Hoy</h3>
+                    <div class="extremo-par">
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&aacute;x</span>
+                            <span class="extremo-dato" id="ext-press-max">----</span>
+                            <span class="extremo-hora" id="ext-press-max-h">--:--</span>
+                        </div>
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&iacute;n</span>
+                            <span class="extremo-dato" id="ext-press-min">----</span>
+                            <span class="extremo-hora" id="ext-press-min-h">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILA 6: EXTREMOS AVANZADOS -->
+            <div class="fila-grid">
+                <div class="tarjeta chill">
+                    <div class="icono">❄️</div>
+                    <h3>Sensaci&oacute;n M&iacute;nima</h3>
+                    <p class="valor" style="font-size: 1.7rem;" id="ext-chill-min">-- <span class="unidad">&deg;C</span></p>
+                    <div><span class="extremo-hora" id="ext-chill-min-h">--:--</span></div>
+                </div>
+
+                <div class="tarjeta heat">
+                    <div class="icono">🔥</div>
+                    <h3>&Iacute;ndice Calor M&aacute;x.</h3>
+                    <p class="valor" style="font-size: 1.7rem;" id="ext-heat-max">-- <span class="unidad">&deg;C</span></p>
+                    <div><span class="extremo-hora" id="ext-heat-max-h">--:--</span></div>
+                </div>
+
+                <div class="tarjeta dew">
+                    <div class="icono">💧</div>
+                    <h3>Pto. Roc&iacute;o Hoy</h3>
+                    <div class="extremo-par">
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&aacute;x</span>
+                            <span class="extremo-dato" id="ext-dew-max">--&deg;C</span>
+                            <span class="extremo-hora" id="ext-dew-max-h">--:--</span>
+                        </div>
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">M&iacute;n</span>
+                            <span class="extremo-dato" id="ext-dew-min">--&deg;C</span>
+                            <span class="extremo-hora" id="ext-dew-min-h">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tarjeta solar">
+                    <div class="icono">☀</div>
+                    <h3>Sol / UV M&aacute;ximo</h3>
+                    <div class="extremo-par">
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">Solar</span>
+                            <span class="extremo-dato" id="ext-solar-max">-- <span style="font-size:0.7rem;">W</span></span>
+                            <span class="extremo-hora" id="ext-solar-max-h">--:--</span>
+                        </div>
+                        <div class="extremo-bloque">
+                            <span class="extremo-tag">UV</span>
+                            <span class="extremo-dato" id="ext-uv-max">--</span>
+                            <span class="extremo-hora" id="ext-uv-max-h">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seccion-titulo">Detecci&oacute;n de Rayos (Ecowitt WH57)</div>
+
+            <!-- FILA 7: RAYOS ECOWITT -->
+            <div class="fila-grid">
+                <div class="tarjeta" style="background-color: #6c5ce7;">
+                    <div class="icono">⚡</div>
+                    <h3>Rayos Detectados Hoy</h3>
+                    <p class="valor" id="eco-rayos-hoy">0</p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #5f27cd;">
+                    <div class="icono">📡</div>
+                    <h3>Distancia &Uacute;ltimo Rayo</h3>
+                    <p class="valor" id="eco-rayos-dist">-- <span class="unidad">km</span></p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #341f97;">
+                    <div class="icono">🕒</div>
+                    <h3>Hora &Uacute;ltimo Rayo</h3>
+                    <p class="valor" id="eco-rayos-hora">--:--</p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #222f3e;">
+                    <div class="icono">⛈️</div>
+                    <h3>Estado Tormenta</h3>
+                    <p class="valor" id="eco-rayos-estado" style="font-size: 1.25rem;">Sin actividad</p>
+                </div>
+            </div>
+            <div class="seccion-titulo">&Iacute;ndices de Riesgo Meteorol&oacute;gico</div>
+
+            <!-- FILA 8: RIESGOS -->
+            <div class="fila-grid">
+                <div class="tarjeta" id="card-riesgo-incendio" style="background-color: #2ecc71;">
+                    <div class="icono">🔥</div>
+                    <h3>Riesgo de Incendio</h3>
+                    <p class="valor" id="val-riesgo-incendio" style="font-size: 1.4rem;">Bajo</p>
+                    <div><span class="extremo-hora" id="sub-riesgo-incendio">Regla 30-30-30 / CBI</span></div>
+                </div>
+
+                <div class="tarjeta" id="card-riesgo-helada" style="background-color: #2ecc71;">
+                    <div class="icono">🥶</div>
+                    <h3>Riesgo de Helada</h3>
+                    <p class="valor" id="val-riesgo-helada" style="font-size: 1.4rem;">Nulo</p>
+                    <div><span class="extremo-hora" id="sub-riesgo-helada">T&ordf; y Roc&iacute;o</span></div>
+                </div>
+
+                <div class="tarjeta" id="card-riesgo-niebla" style="background-color: #2ecc71;">
+                    <div class="icono">🌫️</div>
+                    <h3>Riesgo de Niebla</h3>
+                    <p class="valor" id="val-riesgo-niebla" style="font-size: 1.4rem;">Bajo</p>
+                    <div><span class="extremo-hora" id="sub-riesgo-niebla">Dif. Roc&iacute;o: -- &deg;C</span></div>
+                </div>
+
+                <div class="tarjeta" id="card-confort-termico" style="background-color: #3498db;">
+                    <div class="icono">🌡️</div>
+                    <h3>Confort T&eacute;rmico</h3>
+                    <p class="valor" id="val-confort-termico" style="font-size: 1.4rem;">--</p>
+                    <div><span class="extremo-hora" id="sub-confort-termico">Tetu&aacute;n (Madrid)</span></div>
+                </div>
+            </div>
+
+            <div class="seccion-titulo">Datos Astron&oacute;micos (Tetu&aacute;n, Madrid)</div>
+
+            <!-- FILA 9: ASTRONOMÍA -->
+            <div class="fila-grid">
+                <div class="tarjeta" style="background-color: #e58e26;">
+                    <div class="icono">🌅</div>
+                    <h3>Amanecer</h3>
+                    <p class="valor" id="astro-sunrise">--:--</p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #b71540;">
+                    <div class="icono">🌇</div>
+                    <h3>Atardecer</h3>
+                    <p class="valor" id="astro-sunset">--:--</p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #1e3799;">
+                    <div class="icono">☀️</div>
+                    <h3>Duraci&oacute;n del D&iacute;a</h3>
+                    <p class="valor" id="astro-daylight" style="font-size: 1.75rem;">--h --m</p>
+                </div>
+
+                <div class="tarjeta" style="background-color: #2f3640;">
+                    <div class="icono" id="astro-moon-icon">🌕</div>
+                    <h3>Fase Lunar</h3>
+                    <p class="valor" id="astro-moon-text" style="font-size: 1.25rem;">--</p>
+                    <div><span class="extremo-hora" id="astro-moon-illum">Iluminaci&oacute;n: --%</span></div>
+                </div>
+            </div>
+
+        </div><!-- Cierre de .dashboard-grid -->
+
+        <div class="center-wrapper">
+            <div class="actualizado">&Uacute;ltima actualizaci&oacute;n: <span id="sync-time">--/--/---- --:--</span></div>
+        </div>
+
+        <div class="enlace-boton-centro">
+            <a href="graficos.html" class="btn-destacado">
+                Ver informe completo y gráficos (72h, 30 días y anual)
+            </a>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         PREVISIÓN Y MAPAS EN VIVO
+    ========================================================== -->
+    <section id="prevision">
+        <h2>Previsión meteorológica en Madrid-Tetuán</h2>
+
+        <div class="caja-widget">
+            <iframe
+                src="https://meteoblue.com"
+                title="Previsión 7 días Meteoblue Madrid"
+                height="720"
+                loading="lazy"
+            ></iframe>
+        </div>
+
+        <div class="caja-widget">
+            <h3>Mapa meteorológico en vivo (Windy)</h3>
+            <iframe
+                src="https://windy.com"
+                title="Mapa Windy Madrid-Tetuán"
+                height="450"
+                loading="lazy"
+            ></iframe>
+        </div>
+
+        <div class="caja-widget">
+            <h3>Mapa de estaciones cercanas (ClimaMeteoInfo)</h3>
+            <iframe
+                src="https://climameteoinfo.com"
+                title="Mapa ClimaMeteoInfo"
+                height="480"
+                loading="lazy"
+            ></iframe>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         WEBCAM, RADAR Y SATÉLITE
+    ========================================================== -->
+    <section id="webcam">
+        <h2>Webcam en directo, Radar y Satélite</h2>
+
+        <div class="grid-visuales">
+            <div class="tarjeta-visual ancho-completo">
+                <h3>Webcam MeteoTetuán (Orientación Sur)</h3>
+                <img
+                    id="imagenWebcam"
+                    src="https://windy.com"
+                    alt="Webcam en directo de Madrid-Tetuán"
+                >
+                <p>Actualización automática cada 5 minutos</p>
+            </div>
+
+            <div class="tarjeta-visual">
+                <h3>Radar de precipitación (Península)</h3>
+                <img
+                    id="imagenRadar"
+                    src="https://meteociel.fr"
+                    alt="Radar meteorológico España"
+                >
+                <p>Fuente: Meteociel</p>
+            </div>
+
+            <div class="tarjeta-visual">
+                <h3>Satélite visible / infrarrojo</h3>
+                <img
+                    id="imagenSatelite"
+                    src="https://meteociel.fr"
+                    alt="Imagen satélite Península Ibérica"
+                >
+                <p>Fuente: Meteociel / EUMETSAT</p>
+            </div>
+        </div>
+    </section>
+    <!-- =========================================================
+         ARCHIVO CLIMÁTICO Y RESÚMENES NOAA
+    ========================================================== -->
+    <section id="archivo" class="seccion-noaa">
+        <h2>Archivo climático y resúmenes NOAA (Madrid-Tetuán)</h2>
+        <p class="subtitulo-seccion">
+            Resúmenes climatológicos mensuales y anuales generados por WeatherLink y Cumulus MX
+        </p>
+
+        <div class="archivo-grid">
+            <div class="archivo-card">
+                <h4>Año 2023</h4>
+                <ul>
+                    <li><a href="archivo/junio23wlk.pdf" target="_blank" rel="noopener">Junio 2023 (PDF)</a></li>
+                    <li><a href="archivo/julio23wlk.pdf" target="_blank" rel="noopener">Julio 2023 (PDF)</a></li>
+                    <li><a href="archivo/agosto23wlk.pdf" target="_blank" rel="noopener">Agosto 2023 (PDF)</a></li>
+                    <li><a href="archivo/septiembre23wlk.pdf" target="_blank" rel="noopener">Septiembre 2023 (PDF)</a></li>
+                    <li><a href="archivo/octubre23wlk.pdf" target="_blank" rel="noopener">Octubre 2023 (PDF)</a></li>
+                    <li><a href="archivo/noviembre23wlk.pdf" target="_blank" rel="noopener">Noviembre 2023 (PDF)</a></li>
+                    <li><a href="archivo/diciembre23wlk.pdf" target="_blank" rel="noopener">Diciembre 2023 (PDF)</a></li>
+                    <li><strong><a href="archivo/anual2023wlk.pdf" target="_blank" rel="noopener">Resumen Anual 2023</a></strong></li>
+                </ul>
+            </div>
+
+            <div class="archivo-card">
+                <h4>Año 2024</h4>
+                <ul>
+                    <li><a href="archivo/enero24wlk.pdf" target="_blank" rel="noopener">Enero 2024 (PDF)</a></li>
+                    <li><a href="archivo/febrero24wlk.pdf" target="_blank" rel="noopener">Febrero 2024 (PDF)</a></li>
+                    <li><a href="archivo/marzo24wlk.pdf" target="_blank" rel="noopener">Marzo 2024 (PDF)</a></li>
+                    <li><a href="archivo/abril24wlk.pdf" target="_blank" rel="noopener">Abril 2024 (PDF)</a></li>
+                    <li><a href="archivo/mayo24wlk.pdf" target="_blank" rel="noopener">Mayo 2024 (PDF)</a></li>
+                    <li><a href="archivo/junio24wlk.pdf" target="_blank" rel="noopener">Junio 2024 (PDF)</a></li>
+                    <li><a href="archivo/julio24wlk.pdf" target="_blank" rel="noopener">Julio 2024 (PDF)</a></li>
+                    <li><a href="archivo/agosto24wlk.pdf" target="_blank" rel="noopener">Agosto 2024 (PDF)</a></li>
+                    <li><a href="archivo/septiembre24wlk.pdf" target="_blank" rel="noopener">Septiembre 2024 (PDF)</a></li>
+                    <li><a href="archivo/octubre24wlk.pdf" target="_blank" rel="noopener">Octubre 2024 (PDF)</a></li>
+                    <li><a href="archivo/noviembre24wlk.pdf" target="_blank" rel="noopener">Noviembre 2024 (PDF)</a></li>
+                    <li><a href="archivo/diciembre24wlk.pdf" target="_blank" rel="noopener">Diciembre 2024 (PDF)</a></li>
+                    <li><strong><a href="archivo/anual2024wlk.pdf" target="_blank" rel="noopener">Resumen Anual 2024</a></strong></li>
+                </ul>
+            </div>
+
+            <div class="archivo-card">
+                <h4>Año 2025</h4>
+                <ul>
+                    <li><a href="archivo/enero25wlk.pdf" target="_blank" rel="noopener">Enero 2025 (PDF)</a></li>
+                    <li><a href="archivo/febrero25wlk.pdf" target="_blank" rel="noopener">Febrero 2025 (PDF)</a></li>
+                    <li><a href="archivo/marzo25wlk.pdf" target="_blank" rel="noopener">Marzo 2025 (PDF)</a></li>
+                    <li><a href="archivo/abril25wlk.pdf" target="_blank" rel="noopener">Abril 2025 (PDF)</a></li>
+                    <li><a href="archivo/mayo25wlk.pdf" target="_blank" rel="noopener">Mayo 2025 (PDF)</a></li>
+                    <li><a href="archivo/junio25wlk.pdf" target="_blank" rel="noopener">Junio 2025 (PDF)</a></li>
+                    <li><a href="archivo/julio25wlk.pdf" target="_blank" rel="noopener">Julio 2025 (PDF)</a></li>
+                    <li><a href="archivo/agosto25wlk.pdf" target="_blank" rel="noopener">Agosto 2025 (PDF)</a></li>
+                    <li><a href="archivo/septiembre25wlk.pdf" target="_blank" rel="noopener">Septiembre 2025 (PDF)</a></li>
+                    <li><a href="archivo/octubre25wlk.pdf" target="_blank" rel="noopener">Octubre 2025 (PDF)</a></li>
+                    <li><a href="archivo/noviembre25wlk.pdf" target="_blank" rel="noopener">Noviembre 2025 (PDF)</a></li>
+                    <li><a href="archivo/diciembre25wlk.pdf" target="_blank" rel="noopener">Diciembre 2025 (PDF)</a></li>
+                    <li><strong><a href="archivo/anual2025wlk.pdf" target="_blank" rel="noopener">Resumen Anual 2025</a></strong></li>
+                </ul>
+            </div>
+
+            <div class="archivo-card">
+                <h4>Año 2026</h4>
+                <ul>
+                    <li><a href="archivo/enero26wlk.pdf" target="_blank" rel="noopener">Enero 2026 (PDF)</a></li>
+                    <li><a href="archivo/febrero26wlk.pdf" target="_blank" rel="noopener">Febrero 2026 (PDF)</a></li>
+                    <li><a href="archivo/marzo26wlk.pdf" target="_blank" rel="noopener">Marzo 2026 (PDF)</a></li>
+                    <li><a href="archivo/abril26wlk.pdf" target="_blank" rel="noopener">Abril 2026 (PDF)</a></li>
+                    <li><a href="archivo/mayo26wlk.pdf" target="_blank" rel="noopener">Mayo 2026 (PDF)</a></li>
+                    <li><a href="archivo/junio26wlk.pdf" target="_blank" rel="noopener">Junio 2026 (PDF)</a></li>
+                    <li><a href="archivo/julio26wlk.pdf" target="_blank" rel="noopener">Julio 2026 (PDF)</a></li>
+                    <li><a href="archivo/agosto26wlk.pdf" target="_blank" rel="noopener">Agosto 2026 (PDF)</a></li>
+                    <li><a href="archivo/septiembre26wlk.pdf" target="_blank" rel="noopener">Septiembre 2026 (PDF)</a></li>
+                    <li><a href="archivo/octubre26wlk.pdf" target="_blank" rel="noopener">Octubre 2026 (PDF)</a></li>
+                    <li><a href="archivo/noviembre26wlk.pdf" target="_blank" rel="noopener">Noviembre 2026 (PDF)</a></li>
+                    <li><a href="archivo/diciembre26wlk.pdf" target="_blank" rel="noopener">Diciembre 2026 (PDF)</a></li>
+                    <li><strong><a href="archivo/anual2026wlk.pdf" target="_blank" rel="noopener">Resumen Anual 2026</a></strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         LA ESTACIÓN
+    ========================================================== -->
+    <section id="estacion">
+        <h2>La estación meteorológica</h2>
+
+        <div class="texto-estacion">
+            MeteoTetuán es un observatorio meteorológico situado en el distrito de Tetuán, Madrid.
+            La estación es un modelo <strong>Davis Vantage Pro2 Plus autoaspirada</strong>, con
+            <strong>anemómetro ultrasónico</strong>, que registra temperatura, humedad, viento,
+            precipitación, radiación solar e índice ultravioleta. Además, el observatorio cuenta
+            con un <strong>sensor AirLink</strong> instalado, encargado de medir la calidad del aire.
+            Todos los sensores se conectan al datalogger <strong>WeatherLink Live</strong>, que funciona
+            como "hub" de datos y almacena la información de los sensores en <strong>WeatherLink.com
+            (versión PRO)</strong> en intervalos de 15 minutos. La estación se complementa con una
+            <strong>webcam, modelo Foscam</strong>, enfocada hacia el sur, un <strong>sensor de rayos
+            Ecowitt</strong> encargado de la detección de tormentas, y un <strong>pluviómetro manual
+            CoCoRaHS</strong>, utilizado para cotejar las cantidades de precipitación registradas por
+            la estación automática. El WeatherLink Live se encuentra conectado al software
+            <strong>Cumulus MX</strong> mediante <strong>API local</strong>.
+            <br><br>
+            <small>Haz clic en las fotografías para ampliarlas</small>
+        </div>
+
+        <div class="galeria">
+            <a href="images/iss1.jpg" target="_blank" rel="noopener"><img src="images/iss1.jpg" alt="ISS Davis Vantage Pro 2 6163"></a>
+            <a href="images/iss3.jpg" target="_blank" rel="noopener"><img src="images/iss3.jpg" alt="ISS Davis 6163"></a>
+            <a href="images/iss4.jpg" target="_blank" rel="noopener"><img src="images/iss4.jpg" alt="Anemómetro sónico"></a>
+            <a href="images/iss5.jpg" target="_blank" rel="noopener"><img src="images/iss5.jpg" alt="Transmisor solar para sensores 6332"></a>
+            <a href="images/airlink.jpg" target="_blank" rel="noopener"><img src="images/airlink.jpg" alt="Sensor de calidad del aire AirLink"></a>
+            <a href="images/weatherlinklive.jpg" target="_blank" rel="noopener"><img src="images/weatherlinklive.jpg" alt="Hub y logger de datos WeatherLink Live"></a>
+            <a href="images/weatherlinkcloud.jpg" target="_blank" rel="noopener"><img src="images/weatherlinkcloud.jpg" alt="Pantalla de WeatherLink Cloud"></a>
+            <a href="images/weatherlinkcloud2.jpg" target="_blank" rel="noopener"><img src="images/weatherlinkcloud2.jpg" alt="Pantalla de WeatherLink Cloud"></a>
+            <a href="images/capturacumulus.jpg" target="_blank" rel="noopener"><img src="images/capturacumulus.jpg" alt="Pantalla de CumulusMX"></a>
+            <a href="images/consolavantagepro.jpg" target="_blank" rel="noopener"><img src="images/consolavantagepro.jpg" alt="Consola Davis Vantage Pro 2"></a>
+            <a href="images/webcam.jpg" target="_blank" rel="noopener"><img src="images/webcam.jpg" alt="Webcam modelo Foscam y sensor de rayos Ecowitt"></a>
+            <a href="images/cocorash.jpg" target="_blank" rel="noopener">
+                <img src="images/cocorash.jpg" alt="Pluviómetro manual CoCoRaHS">
+            </a>
+        </div>
+    </section>
+
+    <section id="mapa">
+        <h2>Ubicación de la estación</h2>
+        <div class="caja-widget">
+            <!-- Pega aquí tu <iframe> original de Google Maps (quitando width="800") -->
+        </div>
+    </section>
+
+    <!-- Pega aquí tus secciones <section id="redes"> y <section id="enlaces"> originales -->
+
+    <div class="facebook-bloque">
+        <h2>Sigue a MeteoTetuán en Facebook</h2>
+        <div
+            class="fb-page"
+            data-href="https://facebook.com"
+            data-width="500"
+            data-hide-cover="false"
+            data-show-facepile="false"
+        ></div>
+    </div>
+
+    <footer>
+        <p>
+            © 2023-2027 <strong>MeteoTetuán</strong> - Estación meteorológica de Madrid-Tetuán<br>
+            40º 27' N / 3º 42' W / 695 m
+        </p>
+        <p>
+            Observador: <strong>Jorge Pizarro Rivas</strong> (meteotetuan@gmail.com)<br><br>
+            PROYECTO DEDICADO A LA MEMORIA DE EMILIO RIVAS MARTÍN. DEP.
+        </p>
+        <div class="pie-fila-logos" style="margin-top: 15px;">
+            <img src="images/cc.jpg" width="100" alt="Licencia Creative Commons">
+        </div>
+        <p style="margin: 0 0 16px;">
+            Los contenidos y datos de este sitio están bajo una licencia
+            <a href="https://creativecommons.org" target="_blank" rel="noopener noreferrer">
+                Creative Commons Atribución-NoComercial 4.0 Internacional
+            </a>.
+        </p>
+        <p>
+            <!-- Pega aquí tus 3 enlaces originales de WeatherLink (Boletín, Sumario y AirLink) -->
+        </p>
+    </footer>
+
+    <div class="pie-bloque">
+        <!-- Pega aquí tus notas de versión, logos de redes, instrumentación, widgets, sellos de calidad y GitHub con la clase "pie-fila-logos" -->
+    </div>
+
+</div><!-- Cierre de .web -->
+<!-- =============================================================
+     SCRIPT UNIFICADO: DASHBOARD + WEBCAM + RADAR + SATÉLITE
+============================================================== -->
+<script>
+    const RUTAS = {
+        actuales: "https://" + "meteotetuan.w5.lt/weather_proxy.php",
+        extremos: "https://" + "meteotetuan.w5.lt/historicotetuan/weather_historic_proxy.php",
+        ecowitt:  "https://" + "meteotetuan.w5.lt/ecowitt_proxy.php",
+        webcam:   "https://" + "https://windy.com",
+        radar:    "https://" + "www.meteociel.fr/cartes_obs/radar/lastradar_sp.gif",
+        satelite: "https://" + "modeles20.meteociel.fr/satellite/animsatvismtgsp.gif"
+    };
+
+    const isNum     = v => typeof v === 'number' && !isNaN(v);
+    const fmt       = (v, dec = 1, fb = '--') => isNum(v) ? v.toFixed(dec) : fb;
+    const FtoC      = f => isNum(f) ? ((f - 32) * 5 / 9).toFixed(1) : '--.-';
+    const mphToKmh  = m => isNum(m) ? (m * 1.60934).toFixed(1) : '--.-';
+    const inHgTohPa = i => isNum(i) ? (i * 33.8639).toFixed(1) : '----';
+
+    function degToCard(deg) {
+        if (!isNum(deg)) return '--';
+        const rumbos = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+        return rumbos[Math.floor((deg / 22.5) + 0.5) % 16];
+    }
+
+    async function actualizarActuales() {
+        try {
+            const respuesta = await fetch(RUTAS.actuales, { cache: 'no-store' });
+            if (!respuesta.ok) throw new Error("Error al obtener datos actuales.");
+            const data = await respuesta.json();
+
+            let d = {
+                TEMP: null, HUM: null, VEL: null, DIR: null, PREC: 0, UVI: 0, SUN: 0,
+                CHILL: null, HEAT: null, DEW: null, PREC_M: 0, PREC_A: 0, V10: null,
+                BAR: null, AQI_TXT: '--', PM25: null, PM10: null, PM1: null, TS: null
+            };
+
+            if (!data.sensors || !Array.isArray(data.sensors)) return;
+
+            data.sensors.forEach(sensor => {
+                if (!sensor.data || !Array.isArray(sensor.data) || sensor.data.length === 0) return;
+                const b = sensor.data[0];
+
+                switch (parseInt(sensor.sensor_type, 10)) {
+                    case 46:
+                        d.TEMP   = b.temp ?? d.TEMP;
+                        d.HUM    = b.hum ?? d.HUM;
+                        d.VEL    = b.wind_speed_last ?? d.VEL;
+                        d.DIR    = b.wind_dir_last ?? d.DIR;
+                        d.PREC   = b.rainfall_daily_mm ?? d.PREC;
+                        d.UVI    = b.uv_index ?? d.UVI;
+                        d.SUN    = b.solar_rad ?? d.SUN;
+                        d.TS     = b.ts ?? d.TS;
+                        d.CHILL  = b.wind_chill ?? d.CHILL;
+                        d.HEAT   = b.heat_index ?? d.HEAT;
+                        d.DEW    = b.dew_point ?? d.DEW;
+                        d.PREC_M = b.rainfall_monthly_mm ?? d.PREC_M;
+                        d.PREC_A = b.rainfall_year_mm ?? d.PREC_A;
+                        d.V10    = b.wind_speed_hi_last_10_min ?? d.V10;
+                        break;
+                    case 242:
+                        d.BAR = b.bar_sea_level;
+                        break;
+                    case 323:
+                        d.AQI_TXT = b.aqi_desc ?? '--';
+                        d.PM25    = b.pm_2p5 ?? null;
+                        d.PM10    = b.pm_10 ?? null;
+                        d.PM1     = b.pm_1 ?? null;
+                        break;
+                    case 55:
+                        if (d.VEL === null) d.VEL = b.wind_speed_last;
+                        if (d.DIR === null) d.DIR = b.wind_dir_last;
+                        break;
+                }
+            });
+
+            const chillVal = isNum(d.CHILL) ? d.CHILL : d.TEMP;
+            const heatVal  = isNum(d.HEAT) ? d.HEAT : d.TEMP;
+
+            document.getElementById('current-temp').innerHTML  = `${FtoC(d.TEMP)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('current-hum').innerHTML   = `${isNum(d.HUM) ? d.HUM : '--'}<span class="unidad">%</span>`;
+            document.getElementById('current-wind').innerHTML  = `${mphToKmh(d.VEL)} <span class="unidad">km/h</span>`;
+            document.getElementById('current-dir').innerText   = degToCard(d.DIR);
+
+            document.getElementById('current-press').innerHTML = `${inHgTohPa(d.BAR)}<span class="unidad">hPa</span>`;
+            document.getElementById('current-rain').innerHTML  = `${fmt(d.PREC, 1, '0.0')}<span class="unidad">mm</span>`;
+            document.getElementById('current-uv').innerHTML    = `${isNum(d.UVI) ? d.UVI : '0'} <span class="unidad">UVI</span>`;
+            document.getElementById('current-solar').innerHTML = `${isNum(d.SUN) ? d.SUN : '0'} <span class="unidad">W/m&sup2;</span>`;
+
+            document.getElementById('current-card-chill').innerHTML = `${FtoC(chillVal)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('current-card-heat').innerHTML  = `${FtoC(heatVal)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('current-card-dew').innerHTML   = `${FtoC(d.DEW)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('current-aqi').innerText        = d.AQI_TXT;
+
+            document.getElementById('current-pm1').innerHTML          = `${fmt(d.PM1)}<span class="unidad">&micro;g/m&sup3;</span>`;
+            document.getElementById('current-pm25').innerHTML         = `${fmt(d.PM25)}<span class="unidad">&micro;g/m&sup3;</span>`;
+            document.getElementById('current-pm10').innerHTML         = `${fmt(d.PM10)}<span class="unidad">&micro;g/m&sup3;</span>`;
+            document.getElementById('current-rain-history').innerHTML = `${fmt(d.PREC_M, 1, '0.0')} / ${fmt(d.PREC_A, 1, '0.0')} <span class="unidad">mm</span>`;
+
+            if (isNum(d.TS)) {
+                const fObj = new Date(d.TS * 1000);
+                document.getElementById('sync-time').innerText =
+                    fObj.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+                    " a las " +
+                    fObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            const tempC  = isNum(d.TEMP) ? (d.TEMP - 32) * 5 / 9 : NaN;
+            const dewC   = isNum(d.DEW)  ? (d.DEW  - 32) * 5 / 9 : NaN;
+            const velKmh = isNum(d.VEL)  ? d.VEL * 1.60934 : NaN;
+            const v10Kmh = isNum(d.V10)  ? d.V10 * 1.60934 : NaN;
+
+            calcularRiesgos(tempC, Number(d.HUM), dewC, velKmh, v10Kmh);
+        } catch (error) {
+            console.error("Error en datos actuales:", error);
+        }
+    }
+
+    async function actualizarExtremos() {
+        try {
+            const res = await fetch(RUTAS.extremos, { cache: 'no-store' });
+            if (!res.ok) throw new Error("Error al obtener históricos.");
+            const ext = await res.json();
+
+            document.getElementById('ext-temp-max').innerHTML    = `${fmt(ext.temp_max)}&deg;C`;
+            document.getElementById('ext-temp-max-h').innerText  = ext.temp_max_hora || '--:--';
+            document.getElementById('ext-temp-min').innerHTML    = `${fmt(ext.temp_min)}&deg;C`;
+            document.getElementById('ext-temp-min-h').innerText  = ext.temp_min_hora || '--:--';
+
+            document.getElementById('ext-hum-max').innerHTML     = `${fmt(ext.hum_max)}%`;
+            document.getElementById('ext-hum-max-h').innerText   = ext.hum_max_hora || '--:--';
+            document.getElementById('ext-hum-min').innerHTML     = `${fmt(ext.hum_min)}%`;
+            document.getElementById('ext-hum-min-h').innerText   = ext.hum_min_hora || '--:--';
+
+            document.getElementById('ext-racha-max').innerHTML   = `${fmt(ext.racha_max)} <span class="unidad">km/h</span>`;
+            document.getElementById('ext-racha-max-h').innerText = ext.racha_max_hora || '--:--';
+
+            document.getElementById('ext-press-max').innerText   = fmt(ext.presion_max, 1, '----');
+            document.getElementById('ext-press-max-h').innerText = ext.presion_max_hora || '--:--';
+            document.getElementById('ext-press-min').innerText   = fmt(ext.presion_min, 1, '----');
+            document.getElementById('ext-press-min-h').innerText = ext.presion_min_hora || '--:--';
+
+            document.getElementById('ext-chill-min').innerHTML   = `${fmt(ext.sensacion_min)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('ext-chill-min-h').innerText = ext.sensacion_min_hora || '--:--';
+
+            document.getElementById('ext-heat-max').innerHTML    = `${fmt(ext.indice_calor_max)} <span class="unidad">&deg;C</span>`;
+            document.getElementById('ext-heat-max-h').innerText  = ext.indice_calor_max_hora || '--:--';
+
+            document.getElementById('ext-dew-max').innerHTML     = `${fmt(ext.rocio_max)}&deg;C`;
+            document.getElementById('ext-dew-max-h').innerText   = ext.rocio_max_hora || '--:--';
+            document.getElementById('ext-dew-min').innerHTML     = `${fmt(ext.rocio_min)}&deg;C`;
+            document.getElementById('ext-dew-min-h').innerText   = ext.rocio_min_hora || '--:--';
+
+            document.getElementById('ext-solar-max').innerHTML   = `${isNum(ext.radiacion_max) ? ext.radiacion_max : '--'} <span style="font-size:0.7rem;">W</span>`;
+            document.getElementById('ext-solar-max-h').innerText = ext.radiacion_max_hora || '--:--';
+            document.getElementById('ext-uv-max').innerText      = fmt(ext.uv_max);
+            document.getElementById('ext-uv-max-h').innerText    = ext.uv_max_hora || '--:--';
+        } catch (error) {
+            console.error("Error en extremos:", error);
+        }
+    }
+    function actualizarAstronomia() {
+        const lat = 40.4605;
+        const lon = -3.6976;
+        const now = new Date();
+        const rad = Math.PI / 180;
+
+        const start = new Date(now.getFullYear(), 0, 0);
+        const doy = Math.floor((now - start) / 86400000);
+        const gamma = (2 * Math.PI / 365) * (doy - 1);
+        const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+        const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+        const ha = Math.acos((Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl)) / rad;
+
+        const tzOffsetMin = -now.getTimezoneOffset();
+        const sunriseMin = 720 - 4 * (lon + ha) - eqtime + tzOffsetMin;
+        const sunsetMin  = 720 - 4 * (lon - ha) - eqtime + tzOffsetMin;
+
+        const fmtMin = m => {
+            const h = Math.floor(m / 60);
+            const min = Math.round(m % 60);
+            return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+        };
+
+        const diffMin = Math.round(sunsetMin - sunriseMin);
+        document.getElementById('astro-sunrise').innerText  = fmtMin(sunriseMin);
+        document.getElementById('astro-sunset').innerText   = fmtMin(sunsetMin);
+        document.getElementById('astro-daylight').innerText = `${Math.floor(diffMin / 60)}h ${String(diffMin % 60).padStart(2, '0')}m`;
+
+        const lp = 2551443;
+        const newMoonRef = new Date(1970, 0, 7, 20, 35, 0).getTime() / 1000;
+        const phase = ((now.getTime() / 1000 - newMoonRef) % lp) / lp;
+        const illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) * 50);
+
+        let nombre = "Luna Llena", icono = "🌕";
+        if (phase < 0.03 || phase >= 0.97) { nombre = "Luna Nueva"; icono = "🌑"; }
+        else if (phase < 0.22) { nombre = "Creciente"; icono = "🌒"; }
+        else if (phase < 0.28) { nombre = "Cuarto Creciente"; icono = "🌓"; }
+        else if (phase < 0.47) { nombre = "Gibosa Creciente"; icono = "🌔"; }
+        else if (phase < 0.53) { nombre = "Luna Llena"; icono = "🌕"; }
+        else if (phase < 0.72) { nombre = "Gibosa Menguante"; icono = "🌖"; }
+        else if (phase < 0.78) { nombre = "Cuarto Menguante"; icono = "🌗"; }
+        else { nombre = "Menguante"; icono = "🌘"; }
+
+        document.getElementById('astro-moon-icon').innerText  = icono;
+        document.getElementById('astro-moon-text').innerText  = nombre;
+        document.getElementById('astro-moon-illum').innerText = `Iluminación: ${illum}%`;
+    }
+
+    async function actualizarEcowitt() {
+        try {
+            const res = await fetch(RUTAS.ecowitt, { cache: 'no-store' });
+            if (!res.ok) throw new Error("Error al obtener datos de Ecowitt.");
+            const eco = await res.json();
+
+            const count = eco.rayos_hoy ?? 0;
+            const dist  = eco.distancia_km;
+            const hora  = eco.hora_ultimo || '--:--';
+
+            document.getElementById('eco-rayos-hoy').innerText = count;
+            document.getElementById('eco-rayos-dist').innerHTML = `${isNum(dist) ? dist : '--'} <span class="unidad">km</span>`;
+            document.getElementById('eco-rayos-hora').innerText = hora;
+
+            const estadoEl = document.getElementById('eco-rayos-estado');
+            if (count === 0) {
+                estadoEl.innerText = "Sin actividad";
+            } else if (isNum(dist) && dist <= 15) {
+                estadoEl.innerText = "Tormenta cercana";
+            } else {
+                estadoEl.innerText = "Tormenta lejana";
+            }
+        } catch (error) {
+            console.error("Error en Ecowitt:", error);
+        }
+    }
+
+    function calcularRiesgos(tempC, hum, dewC, windKmh, gustKmh) {
+        if (isNaN(tempC) || isNaN(hum) || isNaN(dewC)) return;
+
+        // 1. RIESGO DE INCENDIO
+        const cbi = (((110 - 1.373 * hum) - 0.54 * (10.20 - tempC)) * (124 * Math.pow(10, -0.0142 * hum))) / 60;
+        const cardInc = document.getElementById('card-riesgo-incendio');
+        const valInc  = document.getElementById('val-riesgo-incendio');
+        const subInc  = document.getElementById('sub-riesgo-incendio');
+
+        cardInc.style.color = "#ffffff";
+        if ((tempC >= 30 && hum <= 30 && (gustKmh >= 30 || windKmh >= 30)) || cbi >= 90) {
+            valInc.innerText = "Extremo";
+            cardInc.style.backgroundColor = "#c0392b";
+        } else if (cbi >= 75) {
+            valInc.innerText = "Muy Alto";
+            cardInc.style.backgroundColor = "#e74c3c";
+        } else if (cbi >= 50) {
+            valInc.innerText = "Alto";
+            cardInc.style.backgroundColor = "#e67e22";
+        } else if (cbi >= 30) {
+            valInc.innerText = "Moderado";
+            cardInc.style.backgroundColor = "#f1c40f";
+            cardInc.style.color = "#1e3d59";
+        } else {
+            valInc.innerText = "Bajo";
+            cardInc.style.backgroundColor = "#27ae60";
+        }
+        subInc.innerText = `Índice CBI: ${Math.max(0, cbi).toFixed(0)}`;
+
+        // 2. RIESGO DE HELADA
+        const cardHel = document.getElementById('card-riesgo-helada');
+        const valHel  = document.getElementById('val-riesgo-helada');
+        const subHel  = document.getElementById('sub-riesgo-helada');
+
+        if (tempC <= 0.5) {
+            valHel.innerText = "Helada Activa";
+            cardHel.style.backgroundColor = "#2980b9";
+            subHel.innerText = `Temp: ${tempC.toFixed(1)} °C`;
+        } else if (tempC <= 3.0 && dewC <= 1.0 && windKmh <= 12) {
+            valHel.innerText = "Alto (Nocturno)";
+            cardHel.style.backgroundColor = "#3498db";
+            subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+        } else if (tempC <= 5.5 && dewC <= 2.0) {
+            valHel.innerText = "Moderado";
+            cardHel.style.backgroundColor = "#00a8ff";
+            subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+        } else {
+            valHel.innerText = "Nulo";
+            cardHel.style.backgroundColor = "#27ae60";
+            subHel.innerText = `Rocío: ${dewC.toFixed(1)} °C`;
+        }
+
+        // 3. RIESGO DE NIEBLA
+        const spread = tempC - dewC;
+        const cardNie = document.getElementById('card-riesgo-niebla');
+        const valNie  = document.getElementById('val-riesgo-niebla');
+        const subNie  = document.getElementById('sub-riesgo-niebla');
+
+        if (spread <= 1.5 && hum >= 92 && windKmh <= 15) {
+            valNie.innerText = "Alto / Niebla";
+            cardNie.style.backgroundColor = "#7f8fa6";
+        } else if (spread <= 2.8 && hum >= 85) {
+            valNie.innerText = "Moderado / Bruma";
+            cardNie.style.backgroundColor = "#718093";
+        } else {
+            valNie.innerText = "Bajo";
+            cardNie.style.backgroundColor = "#27ae60";
+        }
+        subNie.innerText = `Dif. Rocío: ${spread.toFixed(1)} °C`;
+
+        // 4. CONFORT TÉRMICO
+        const cardCon = document.getElementById('card-confort-termico');
+        const valCon  = document.getElementById('val-confort-termico');
+        const subCon  = document.getElementById('sub-confort-termico');
+
+        if (tempC < 5) {
+            valCon.innerText = "Muy Frío";
+            cardCon.style.backgroundColor = "#273c75";
+        } else if (tempC < 13) {
+            valCon.innerText = "Fresco / Frío";
+            cardCon.style.backgroundColor = "#487eb0";
+        } else if (tempC <= 25) {
+            valCon.innerText = "Confortable";
+            cardCon.style.backgroundColor = "#27ae60";
+        } else if (tempC <= 31) {
+            valCon.innerText = "Cálido";
+            cardCon.style.backgroundColor = "#e67e22";
+        } else {
+            valCon.innerText = "Calor Intenso";
+            cardCon.style.backgroundColor = "#c0392b";
+        }
+        subCon.innerText = `${tempC.toFixed(1)} °C | ${hum.toFixed(0)}% HR`;
+    }
+
+    function actualizarImagen(id, url) {
+        const imagen = document.getElementById(id);
+        if (!imagen) return;
+        const separador = url.indexOf("?") !== -1 ? "&" : "?";
+        imagen.src = url + separador + "t=" + Date.now();
+    }
+
+    function refrescarVisuales() {
+        actualizarImagen("imagenWebcam", RUTAS.webcam);
+        actualizarImagen("imagenRadar", RUTAS.radar);
+        actualizarImagen("imagenSatelite", RUTAS.satelite);
+    }
+
+    function refrescarMeteo() {
+        actualizarActuales();
+        actualizarExtremos();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        refrescarMeteo();
+        actualizarAstronomia();
+        actualizarEcowitt();
+        refrescarVisuales();
+    });
+
+    setInterval(refrescarMeteo, 150000);
+    setInterval(actualizarEcowitt, 120000);
+    setInterval(refrescarVisuales, 300000);
+</script>
+
+</body>
+</html>
