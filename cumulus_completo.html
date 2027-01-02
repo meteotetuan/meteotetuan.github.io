@@ -561,12 +561,13 @@
       const selectorPrevio = document.getElementById('select-mes');
       const mesSeleccionado = selectorPrevio ? parseInt(selectorPrevio.value) : new Date().getMonth();
 
-      html += `<div class="seccion-titulo">Desglose Hist&oacute;rico Mes a Mes (${d.year || ''})</div>`;
+      html += `<div class="seccion-titulo">R&eacute;cords Hist&oacute;ricos por Mes (Desde ${d.recordsbegandate || 'inicio'})</div>`;
       html += `<div class="mes-selector-bar">
                  <select id="select-mes" class="mes-select" onchange="renderMesDetalle(this.value)">
-                   ${meses.map((m, i) => `<option value="${i}" ${i === mesSeleccionado ? 'selected' : ''}>Ver datos de ${m} ${d.year || ''}</option>`).join('')}
+                   ${meses.map((m, i) => `<option value="${i}" ${i === mesSeleccionado ? 'selected' : ''}>R&eacute;cords hist&oacute;ricos de ${m}</option>`).join('')}
                  </select>
                </div>`;
+		
       html += `<div id="contenedor-mes-detalle" style="display:flex; flex-direction:column; gap:15px;"></div>`;
 
       document.getElementById('contenedor-principal').innerHTML = html;
