@@ -442,8 +442,11 @@
       html += cardSingle('lluvia', '📅', 'Lluvia Mes / Año', `${fmtNum(d.rmonth, 1, '0.0')} / ${fmtNum(d.ryear, 1, '0.0')} <span class="unidad">mm</span>`, null, '#05c46b', '1.3rem');
       html += cardSingle('et-card', '🌱', 'ET Hoy', `${fmtNum(d.ET, 2)} <span class="unidad">mm</span>`);
       html += cardSingle('viento', '🌬️', 'Recorrido Viento', `${fmtNum(d.windrun, 1)} <span class="unidad">km</span>`, `Racha actual: ${fmtNum(d.wgust, 0)} km/h`, '#2f506b');
-      html += cardSingle('dry-card', '🏜️', 'D&iacute;as Sin Lluvia', `${fmtNum(d.ConsecutiveDryDays, 0)} <span class="unidad">d&iacute;as</span>`, `Última: ${d.LastRainTip || '--'}`);
-      html += `</div>`;
+           const lluviaHoyNum = parseCumulusNum(d.rfall) || 0;
+      const diasSecos = lluviaHoyNum > 0 ? 0 : fmtNum(d.ConsecutiveDryDays, 0);
+      html += cardSingle('dry-card', '🏜️', 'D&iacute;as Sin Lluvia', `${diasSecos} <span class="unidad">d&iacute;as</span>`, `Última: ${d.LastRainTip || '--'}`);
+		
+		html += `</div>`;
 
       // ==========================================
       // 2. EXTREMOS DE HOY
